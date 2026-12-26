@@ -21,8 +21,7 @@ $\varepsilon_k|P|$ points of $P$.
 | $\varepsilon_6 \ge 5/14$, $\varepsilon_7 \ge 149/450$ | Theorem 4 | [SixSevenLower](WeakNets/SixSevenLower/Statement.lean) | [proof](WeakNets/SixSevenLower/Proof.lean) |
 | $\varepsilon_8 \ge 11/36$, $\varepsilon_9 \ge 5/18$ | Theorem 4 | [EightNineLower](WeakNets/EightNineLower/Statement.lean) | [proof](WeakNets/EightNineLower/Proof.lean) |
 | no $\varepsilon \in (0,1)$ with $k\varepsilon < \log_2(1/\varepsilon)$ works for $k$ points | Theorem 5 | [EveryKLower](WeakNets/EveryKLower/Statement.lean) | [proof](WeakNets/EveryKLower/Proof.lean) |
-| lower bounds for $10 \le k \le 20$ | Theorem 6 | [TenToTwentyLower](WeakNets/TenToTwentyLower/Statement.lean) | [proof](WeakNets/TenToTwentyLower/Proof.lean) |
-| $\varepsilon_k \ge 4/(k+5)$ for $k \ge 22$ | Theorem 7 | [LargeKLower](WeakNets/LargeKLower/Statement.lean) | [proof](WeakNets/LargeKLower/Proof.lean) |
+| lower bounds for $10 \le k \le 21$, and $\varepsilon_k > 4/(k+5)$ for $k \ge 22$ | Theorems 6 and 7 | [TenUpLower](WeakNets/TenUpLower/Statement.lean) | [proof](WeakNets/TenUpLower/Proof.lean) |
 | three candidates suffice for a Condorcet-winning set | Corollary 12.1 | [Condorcet](WeakNets/Condorcet/Statement.lean) | [proof](WeakNets/Condorcet/Proof.lean) |
 
 Each `Statement.lean` defines `P.Target`, and each `Proof.lean` proves `P.main : P.Target`, inside the
@@ -41,8 +40,7 @@ Some points to note:
 
 * `FourUpper` states that some ratio below $10/21$ works for four points, and `FiveUpper` that some ratio
   below $7/15$ works for five. The proofs supply $7/15$ and $4/9$.
-* The strict inequality $\varepsilon_k > 4/(k+5)$ of the paper, the bounds in Section 11 and the corollary on
-  the discrete Voronoi game are not formalized.
+* The bounds in Section 11 and the corollary on the discrete Voronoi game are not formalized.
 * In `Condorcet` the winning set can be empty only when there are no voters.
 
 ## Build and check

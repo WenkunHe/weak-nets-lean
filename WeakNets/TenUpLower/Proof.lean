@@ -1,7 +1,7 @@
 import Mathlib
-import WeakNets.LargeKLower.Statement
+import WeakNets.TenUpLower.Statement
 
-namespace WeakNets.LargeKLower
+namespace WeakNets.TenUpLower
 
 /-!
 # Weighted comparisons on a stretched grid for k ≥ 22
@@ -1267,23 +1267,79 @@ lemma necessary {k : ℕ} {ε : ℝ}
 
 end P.GridBound
 
-open P.GridBound in
-theorem P.from22 : ∀ k : ℕ, 22 ≤ k → ∀ ε : ℝ,
-    ε < 4 / ((k : ℝ) + 5) → ¬ P.Works k ε := by
-  intro k hk ε hε hw
-  have hn := necessary hw
-  have hp : 0 < (price k:ℝ) := by
-    by_contra! hh
-    rw [le_antisymm hh (Nat.cast_nonneg _), zero_mul] at hn
-    norm_num at hn
-  have h := (Nat.cast_le (α:=ℝ)).mpr (price_le k hk)
-  push_cast at h
-  have hd : 0 < (k:ℝ) + 5 := by positivity
-  have hc := (lt_div_iff₀ hd).mp hε
-  linarith only [h, mul_lt_mul_of_pos_left hc hp, mul_le_mul_of_nonneg_right hn hd.le]
 
-theorem P.main : P.Target := P.from22
+open P.GridBound Finset
+namespace P.GridExtra
+set_option maxHeartbeats 4000000
+set_option maxRecDepth 4096
+
+def numerator (k : ℕ) : ℕ :=
+  [2420,2288,2172,2069,1977,1895,1820,1752,1689,1631,1578,1528].getD (k-10) 0
+
+lemma numerical (k : ℕ) (hl : 10 ≤ k) (hu : k ≤ 21) :
+    price k * numerator k < 1000000000000 * 10000 := by
+  interval_cases k <;> decide +kernel
+
+theorem stronger (k : ℕ) (hl : 10 ≤ k) (hu : k ≤ 21) (ε : ℝ)
+    (hw : P.Works k ε) : (numerator k : ℝ) / 10000 < ε := by
+  have pn : (price k : ℝ) * (numerator k : ℝ) < 1000000000000 * 10000 := by
+    exact_mod_cast numerical k hl hu
+  have h := necessary hw
+  by_contra! hle
+  have hm := mul_le_mul_of_nonneg_left hle (Nat.cast_nonneg (price k) : (0:ℝ) ≤ price k)
+  linarith only [h,hm,pn]
+
+
+/- The price is linear in k from 24 on. The sizes 22 and 23 are checked directly. -/
+lemma price_lt (k : ℕ) (hk : 22 ≤ k) : 4*price k < 1000000000000*(k+5) := by
+  by_cases h : k < 24
+  · interval_cases k <;> decide +kernel
+  have h0 : price 24 = 7238794020000 := by decide +kernel
+  have h1 : addUp slope 25 = 197611560000 := by decide +kernel
+  have he : price k = price 24 + addUp slope 25 * (k-24) := by
+    have hl : levels k = 25 := by unfold levels; omega
+    have hr : P.GridBound.residual k = P.GridBound.residual 24 := by simp [P.GridBound.residual,h]
+    suffices hu : addUp (fee k) 25 = addUp (fee 24) 25 + addUp slope 25 * (k-24) by
+      rw [price,price,hl,hr,show levels 24 = 25 by decide,hu,add_right_comm]
+    rw [addUp_eq,addUp_eq,addUp_eq,sum_mul,← sum_add_distrib]
+    refine sum_congr rfl fun p hp => ?_
+    have ht : k-p = 24-p + (k-24) := by have := mem_range.mp hp; omega
+    unfold fee
+    rw [ht]
+    ring
+  rw [he,h0,h1]
+  omega
+
+
+theorem strict_from22 (k : ℕ) (hk : 22 ≤ k) (ε : ℝ) (hw : P.Works k ε) :
+    4 / ((k : ℝ) + 5) < ε := by
+  have hg := necessary hw
+  have hp : (4:ℝ) * price k < 1000000000000 * ((k:ℝ)+5) := by
+    exact_mod_cast price_lt k hk
+  have hd : 0 < (k:ℝ)+5 := by positivity
+  by_contra! hc
+  have hb := mul_le_mul_of_nonneg_left ((le_div_iff₀ hd).mp hc)
+    (Nat.cast_nonneg (price k) : (0:ℝ) ≤ price k)
+  linarith only [hp,hb,mul_le_mul_of_nonneg_right hg hd.le]
+
+end P.GridExtra
+
+theorem P.main : P.Target := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro ε h hw; have t := P.GridExtra.stronger 10 (by norm_num) (by norm_num) ε hw; norm_num [P.GridExtra.numerator] at t h; linarith
+  · intro ε h hw; have t := P.GridExtra.stronger 11 (by norm_num) (by norm_num) ε hw; norm_num [P.GridExtra.numerator] at t h; linarith
+  · intro ε h hw; have t := P.GridExtra.stronger 12 (by norm_num) (by norm_num) ε hw; norm_num [P.GridExtra.numerator] at t h; linarith
+  · intro ε h hw; have t := P.GridExtra.stronger 13 (by norm_num) (by norm_num) ε hw; norm_num [P.GridExtra.numerator] at t h; linarith
+  · intro ε h hw; have t := P.GridExtra.stronger 14 (by norm_num) (by norm_num) ε hw; norm_num [P.GridExtra.numerator] at t h; linarith
+  · intro ε h hw; have t := P.GridExtra.stronger 15 (by norm_num) (by norm_num) ε hw; norm_num [P.GridExtra.numerator] at t h; linarith
+  · intro ε h hw; have t := P.GridExtra.stronger 16 (by norm_num) (by norm_num) ε hw; norm_num [P.GridExtra.numerator] at t h; linarith
+  · intro ε h hw; have t := P.GridExtra.stronger 17 (by norm_num) (by norm_num) ε hw; norm_num [P.GridExtra.numerator] at t h; linarith
+  · intro ε h hw; have t := P.GridExtra.stronger 18 (by norm_num) (by norm_num) ε hw; norm_num [P.GridExtra.numerator] at t h; linarith
+  · intro ε h hw; have t := P.GridExtra.stronger 19 (by norm_num) (by norm_num) ε hw; norm_num [P.GridExtra.numerator] at t h; linarith
+  · intro ε h hw; have t := P.GridExtra.stronger 20 (by norm_num) (by norm_num) ε hw; norm_num [P.GridExtra.numerator] at t h; linarith
+  · intro ε h hw; have t := P.GridExtra.stronger 21 (by norm_num) (by norm_num) ε hw; norm_num [P.GridExtra.numerator] at t h; linarith
+  · intro k hk ε h hw; exact absurd (P.GridExtra.strict_from22 k hk ε hw) (not_lt.mpr h)
 
 end
 
-end WeakNets.LargeKLower
+end WeakNets.TenUpLower

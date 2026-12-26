@@ -46,7 +46,7 @@ Here e is an index into the list of all pairs (probe of type Z, j), and the func
 "alternatives5" lists the alternatives.
 
 The tables for k >= 10 are part of this file. The function "triple" tests the two
-conditions on (a, r, s), and "ten_to_twenty" and "from_twentytwo" test the other conditions.
+conditions on (a, r, s), and "from_ten" tests the other conditions.
 """
 import json
 import sys
@@ -550,21 +550,8 @@ def five_probes(entry):
     print(f"k=5: {len(lists)} lists of types, bound 12/30", stats)
 
 
-GRID = {
-    (10, 15): (110000, [
-        (2000000, 0, 1000000), (1109612, 207815, 145899), (851038, 150929, 61820),
-        (720819, 129896, 30231), (662970, 170707, 6379), (627681, 155180, 2756),
-        (599374, 142725, 300), (595572, 141057, 0), (595572, 141057, 0), (595572, 141057, 0)],
-        [390001, 290351, 254826, 217936, 199538, 186261, 176289, 169084, 163357, 158619,
-         154603, 151133, 148090, 145388, 142964]),
-    (16, 20): (71000, [
-        (2000000, 0, 1000000), (1072056, 137109, 181974), (785927, 96479, 79541),
-        (642720, 103273, 36862), (570569, 111632, 18010), (522131, 97876, 11656),
-        (488739, 88392, 7959), (463877, 122335, 443), (455429, 117536, 1), (455411, 117527, 0)],
-        [429001, 334675, 297664, 263473, 245256, 232063, 221755, 208832, 200781, 194457,
-         189215, 184747, 180865, 177441, 174384, 171638, 169139, 166861, 164766, 162827])}
-STATED = {10: 2313, 11: 2179, 12: 2062, 13: 1959, 14: 1866, 15: 1784,
-          16: 1709, 17: 1641, 18: 1578, 19: 1521, 20: 1469}
+STATED = {10: 2420, 11: 2288, 12: 2172, 13: 2069, 14: 1977, 15: 1895, 16: 1820,
+          17: 1752, 18: 1689, 19: 1631, 20: 1578, 21: 1528}
 G = 10 ** 12
 # Two certificates (b, t, [(a, r, m, e) for s = 1, 2, ...], weights) with L = 10^6.
 LARGE = [
@@ -589,20 +576,6 @@ def triple(L, b, a, r, s):
         need(max(a - b * d, 0) ** 2 * 2 ** d <= 4 * L * (r + 2 ** d * s), "bad triple")
 
 
-def ten_to_twenty(L=10 ** 6):
-    for (first, last), (b, rows, w) in GRID.items():
-        need(len(w) == last and min(w) >= 0)
-        for j in range(last + 1):
-            a, r, s = rows[min(j, len(rows) - 1)]
-            triple(L, b, a, r, s)
-            gain = sum(w[p - 1] // (j - p + 1) for p in range(1, j + 1))
-            need(a + gain >= L + r + (j + 1) * s, "row condition fails")
-        for k in range(first, last + 1):
-            W = L + k * b + sum(w[:k])
-            need(STATED[k] * W < 10 ** 4 * L, "stated bound too large")
-            print(f"k={k}: W={W}, 10^6/W={L / W:.6f}, stated 0.{STATED[k]}")
-
-
 def signed(L, b, t, a, r, m, e):
     """The four conditions on (a, r, m, e)."""
     need(0 < t < L and e >= 0)
@@ -621,7 +594,7 @@ def price(k, L=10 ** 6):
     return W + (sum(t * w[24] for _, t, _, w in LARGE) if k >= 24 else 0)
 
 
-def from_twentytwo(L=10 ** 6):
+def from_ten(L=10 ** 6):
     rates = []
     for b, t, table, w in LARGE:
         for q in table:
@@ -636,6 +609,9 @@ def from_twentytwo(L=10 ** 6):
     for p in range(24):
         need(sum(t * w[p] for _, t, _, w in LARGE) <= sum((L - t) * w[p + 1] for _, t, _, w in LARGE),
              "transfer condition fails")
+    for k, v in STATED.items():
+        need(v * price(k) < 10 ** 4 * G, "stated bound too large")
+        print(f"k={k}: W={price(k)}, G/W={G / price(k):.6f}, stated 0.{v}")
     for k in (22, 23, 24):
         need(4 * price(k) < (k + 5) * G)
         print(f"k={k}: W={price(k)}, G/W={G / price(k):.6f}, 4/(k+5)={4 / (k + 5):.6f}")
@@ -670,8 +646,7 @@ def main(small="certificates.json", large="certificates89.json"):
     need(set(data) == {"8", "9"})
     for k in (8, 9):
         three_arms(data[str(k)], k, *BOUNDS[k])
-    ten_to_twenty()
-    from_twentytwo()
+    from_ten()
 
 
 if __name__ == "__main__":
