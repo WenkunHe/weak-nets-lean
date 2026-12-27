@@ -66,6 +66,13 @@ programs that check them without Lean. They use only the standard library.
 cd certificates && python3 check_certificates.py && python3 check613.py
 ```
 
+The C++ program `check512.cpp` with the files `table512.bin` and `trees512.txt` checks the finite statements in the
+proof of $\varepsilon_5\le5/12$. It takes about fifteen minutes of processor time.
+
+```sh
+cd certificates && c++ -std=c++17 -O3 -pthread check512.cpp -o check512 && ./check512 table512.bin trees512.txt
+```
+
 ## Credits and license
 
 The upper bound for three points adapts the method of Dohyeon Lee
