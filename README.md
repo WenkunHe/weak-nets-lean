@@ -16,7 +16,7 @@ $\varepsilon_k|P|$ points of $P$.
 | no ratio below $1/2$ works for three points | Theorem 1(b) | [ThreeLower](WeakNets/ThreeLower/Statement.lean) | [proof](WeakNets/ThreeLower/Proof.lean) |
 | $\varepsilon_4 \le 6/13$ | Theorem 2 | [FourUpper](WeakNets/FourUpper/Statement.lean) | [proof](WeakNets/FourUpper/Proof.lean) |
 | $\varepsilon_4 \ge 4/9$ | Theorem 2 | [FourLower](WeakNets/FourLower/Statement.lean) | [proof](WeakNets/FourLower/Proof.lean) |
-| $\varepsilon_5 \le 4/9$ | Theorem 3 | [FiveUpper](WeakNets/FiveUpper/Statement.lean) | [proof](WeakNets/FiveUpper/Proof.lean) |
+| $\varepsilon_5 \le 5/12$ | Theorem 3 | [FiveUpper](WeakNets/FiveUpper/Statement.lean) | [proof](WeakNets/FiveUpper/Proof.lean) |
 | $\varepsilon_5 \ge 2/5$ | Theorem 3 | [FiveLower](WeakNets/FiveLower/Statement.lean) | [proof](WeakNets/FiveLower/Proof.lean) |
 | $\varepsilon_6 \ge 5/14$, $\varepsilon_7 \ge 149/450$ | Theorem 4 | [SixSevenLower](WeakNets/SixSevenLower/Statement.lean) | [proof](WeakNets/SixSevenLower/Proof.lean) |
 | $\varepsilon_8 \ge 11/36$, $\varepsilon_9 \ge 5/18$ | Theorem 4 | [EightNineLower](WeakNets/EightNineLower/Statement.lean) | [proof](WeakNets/EightNineLower/Proof.lean) |
@@ -43,7 +43,6 @@ with `Plane := EuclideanSpace ℝ (Fin 2)`.
 
 Some points to note:
 
-* `FiveUpper` states that some ratio below $7/15$ works for five points. The proof supplies $4/9$.
 * The bounds in Section 15 and the corollary on the discrete Voronoi game are not formalized.
 * In `Condorcet` the winning set can be empty only when there are no voters.
 
