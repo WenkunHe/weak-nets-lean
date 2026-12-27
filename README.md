@@ -14,15 +14,20 @@ $\varepsilon_k|P|$ points of $P$.
 | $\varepsilon_3 = 1/2$, attained | Theorem 1 | [ThreeValue](WeakNets/ThreeValue/Statement.lean) | [proof](WeakNets/ThreeValue/Proof.lean) |
 | three points meet every convex strict majority | Theorem 1(a) | [ThreeUpper](WeakNets/ThreeUpper/Statement.lean) | [proof](WeakNets/ThreeUpper/Proof.lean) |
 | no ratio below $1/2$ works for three points | Theorem 1(b) | [ThreeLower](WeakNets/ThreeLower/Statement.lean) | [proof](WeakNets/ThreeLower/Proof.lean) |
-| $\varepsilon_4 \le 7/15$ | Theorem 2 | [FourUpper](WeakNets/FourUpper/Statement.lean) | [proof](WeakNets/FourUpper/Proof.lean) |
+| $\varepsilon_4 \le 6/13$ | Theorem 2 | [FourUpper](WeakNets/FourUpper/Statement.lean) | [proof](WeakNets/FourUpper/Proof.lean) |
 | $\varepsilon_4 \ge 4/9$ | Theorem 2 | [FourLower](WeakNets/FourLower/Statement.lean) | [proof](WeakNets/FourLower/Proof.lean) |
 | $\varepsilon_5 \le 4/9$ | Theorem 3 | [FiveUpper](WeakNets/FiveUpper/Statement.lean) | [proof](WeakNets/FiveUpper/Proof.lean) |
 | $\varepsilon_5 \ge 2/5$ | Theorem 3 | [FiveLower](WeakNets/FiveLower/Statement.lean) | [proof](WeakNets/FiveLower/Proof.lean) |
 | $\varepsilon_6 \ge 5/14$, $\varepsilon_7 \ge 149/450$ | Theorem 4 | [SixSevenLower](WeakNets/SixSevenLower/Statement.lean) | [proof](WeakNets/SixSevenLower/Proof.lean) |
 | $\varepsilon_8 \ge 11/36$, $\varepsilon_9 \ge 5/18$ | Theorem 4 | [EightNineLower](WeakNets/EightNineLower/Statement.lean) | [proof](WeakNets/EightNineLower/Proof.lean) |
-| no $\varepsilon \in (0,1)$ with $k\varepsilon < \log_2(1/\varepsilon)$ works for $k$ points | Theorem 5 | [EveryKLower](WeakNets/EveryKLower/Statement.lean) | [proof](WeakNets/EveryKLower/Proof.lean) |
+| no $\varepsilon \in (0,1)$ with $k\varepsilon < \frac{3}{4\ln 2}\log_2(1/\varepsilon)$ works for $k$ points | Theorem 5 | [EveryKLower](WeakNets/EveryKLower/Statement.lean) | [proof](WeakNets/EveryKLower/Proof.lean) |
 | lower bounds for $10 \le k \le 21$, and $\varepsilon_k > 4/(k+5)$ for $k \ge 22$ | Theorems 6 and 7 | [TenUpLower](WeakNets/TenUpLower/Statement.lean) | [proof](WeakNets/TenUpLower/Proof.lean) |
-| three candidates suffice for a Condorcet-winning set | Corollary 12.1 | [Condorcet](WeakNets/Condorcet/Statement.lean) | [proof](WeakNets/Condorcet/Proof.lean) |
+| $k\varepsilon_k \ge (\ln k)^2/(60\ln\ln k)$ for $k \ge 3$ | Theorem 8 | [GrowthLower](WeakNets/GrowthLower/Statement.lean) | [proof](WeakNets/GrowthLower/Proof.lean) |
+| $k\varepsilon_k \ge (\ln k/\ln\ln k)^4/(896\cdot 128^4)$ for $k \ge 3$ | Theorem 9(a) | [QuarticLower](WeakNets/QuarticLower/Statement.lean) | [proof](WeakNets/QuarticLower/Proof.lean) |
+| $k\varepsilon_k \ge c(\ln k)^4/(\ln\ln k)^3$ for some $c>0$ and all $k \ge 3$ | Theorem 9(b) | [QuarticLowerLog](WeakNets/QuarticLowerLog/Statement.lean) | [proof](WeakNets/QuarticLowerLog/Proof.lean) |
+| $\varepsilon_k \le 100(\ln k)^{5/3}k^{-2/3}$ for $k \ge 2$ | Theorem 10 | [ManyUpper](WeakNets/ManyUpper/Statement.lean) | [proof](WeakNets/ManyUpper/Proof.lean) |
+| $\varepsilon_k \le C(\ln k(1+\ln\ln k))^{2/3}k^{-2/3}$ for some $C$ and all $k \ge 3$ | Theorem 11 | [FewerLogs](WeakNets/FewerLogs/Statement.lean) | [proof](WeakNets/FewerLogs/Proof.lean) |
+| three candidates suffice for a Condorcet-winning set | Corollary 16.1 | [Condorcet](WeakNets/Condorcet/Statement.lean) | [proof](WeakNets/Condorcet/Proof.lean) |
 
 Each `Statement.lean` defines `P.Target`, and each `Proof.lean` proves `P.main : P.Target`, inside the
 namespace `WeakNets.<Result>`. Most statements use the predicate
@@ -38,9 +43,8 @@ with `Plane := EuclideanSpace ℝ (Fin 2)`.
 
 Some points to note:
 
-* `FourUpper` states that some ratio below $10/21$ works for four points, and `FiveUpper` that some ratio
-  below $7/15$ works for five. The proofs supply $7/15$ and $4/9$.
-* The bounds in Section 11 and the corollary on the discrete Voronoi game are not formalized.
+* `FiveUpper` states that some ratio below $7/15$ works for five points. The proof supplies $4/9$.
+* The bounds in Section 15 and the corollary on the discrete Voronoi game are not formalized.
 * In `Condorcet` the winning set can be empty only when there are no voters.
 
 ## Build and check
@@ -56,11 +60,11 @@ lake env lean Axioms.lean
 The toolchain is Lean 4.37.1 with Mathlib `v4.37.1`. `Axioms.lean` checks every `P.main` against its
 `P.Target` and prints the axioms. Every proof depends only on `propext`, `Classical.choice` and `Quot.sound`.
 
-The directory [`certificates`](certificates) contains the integer certificates of the paper and a Python program
-that checks them without Lean. It uses only the standard library.
+The directory [`certificates`](certificates) contains the integer certificates of the paper and two Python
+programs that check them without Lean. They use only the standard library.
 
 ```sh
-cd certificates && python3 check_certificates.py
+cd certificates && python3 check_certificates.py && python3 check613.py
 ```
 
 ## Credits and license
@@ -69,7 +73,10 @@ The upper bound for three points adapts the method of Dohyeon Lee
 ([arXiv:2612.11695](https://arxiv.org/abs/2612.11695)). The election proof uses the reduction of Gabriel de
 Azevedo and Ulysse Hennebelle ([arXiv:2608.27653](https://arxiv.org/abs/2608.27653)). The grid constructions for
 large $k$ go back to Boris Bukh, Jiří Matoušek and Gabriel Nivasch
-([arXiv:0812.5039](https://arxiv.org/abs/0812.5039)).
+([arXiv:0812.5039](https://arxiv.org/abs/0812.5039)). The bounds in `GrowthLower`, `QuarticLower` and `QuarticLowerLog` use ideas of
+Chaya Keller ([hexagonmath.org/2612.03333](https://hexagonmath.org/2612.03333v1)) and of Sujoy Bhore, Reilly Browne and Da Wei Zheng
+([arXiv:2610.40982](https://arxiv.org/abs/2610.40982)). The upper bounds `ManyUpper` and `FewerLogs` follow Natan Rubin
+([arXiv:1808.02686](https://arxiv.org/abs/1808.02686)).
 
 The proofs were found and written in Lean by GPT-6.3 Astra (OpenAI) and Claude Opus 5.6 (Anthropic).
 

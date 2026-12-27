@@ -16,8 +16,8 @@ def Works (k : ℕ) (ε : ℝ) : Prop :=
     ∀ C : Set Plane, Convex ℝ C →
       ε * P.card < (P.filter (· ∈ C)).card → ∃ q ∈ Q, q ∈ C
 
-/-- Some ratio below 10/21 works for four points (ε₄ < 10/21). -/
-def Target : Prop := ∃ ε : ℝ, ε < 10 / 21 ∧ Works 4 ε
+/-- Four points suffice at ratio 6/13 (ε₄ ≤ 6/13). -/
+def Target : Prop := Works 4 (6 / 13)
 
 end P
 

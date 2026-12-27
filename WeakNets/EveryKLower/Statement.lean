@@ -16,9 +16,10 @@ def Works (k : ℕ) (ε : ℝ) : Prop :=
     ∀ C : Set Plane, Convex ℝ C →
       ε * P.card < (P.filter (· ∈ C)).card → ∃ q ∈ Q, q ∈ C
 
-/-- An explicit lower bound for every number of points: a ratio ε strictly between 0 and 1
-with k·ε < log₂(1/ε) does not work for k points. -/
-def Target : Prop := ∀ k : ℕ, ∀ ε : ℝ, 0 < ε → ε < 1 → (k : ℝ) * ε < Real.logb 2 (1 / ε) → ¬ Works k ε
+/-- For every k ≥ 1, k points do not suffice at a ratio ε with k·ε < (3/(4 ln 2))·log₂(1/ε); the constant is about 1.082. -/
+def Target : Prop :=
+  ∀ k : ℕ, 1 ≤ k → ∀ ε : ℝ, 0 < ε → ε < 1 →
+    k * ε < 3 / (4 * Real.log 2) * Real.logb 2 (1 / ε) → ¬ Works k ε
 
 end P
 
