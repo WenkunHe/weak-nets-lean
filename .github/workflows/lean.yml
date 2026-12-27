@@ -23,7 +23,18 @@ jobs:
           use-mathlib-cache: false
       - name: Fetch the pinned mathlib cache
         run: lake exe cache get Mathlib
+      - name: Add swap space for the largest proofs
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+          sudo fallocate -l 24G /swapfile-lean
+          sudo chmod 600 /swapfile-lean
+          sudo mkswap /swapfile-lean
+          sudo swapon /swapfile-lean
+          free -h
+          df -h /
       - name: Build all results
+        env:
+          LEAN_NUM_THREADS: "1"
         run: lake build
       - name: Print the axioms of every main theorem
         run: lake env lean Axioms.lean
