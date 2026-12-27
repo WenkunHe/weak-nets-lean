@@ -26,7 +26,7 @@ $\varepsilon_k|P|$ points of $P$.
 | $k\varepsilon_k \ge (\ln k/\ln\ln k)^4/(896\cdot 128^4)$ for $k \ge 3$ | Theorem 9(a) | [QuarticLower](WeakNets/QuarticLower/Statement.lean) | [proof](WeakNets/QuarticLower/Proof.lean) |
 | $k\varepsilon_k \ge c(\ln k)^4/(\ln\ln k)^3$ for some $c>0$ and all $k \ge 3$ | Theorem 9(b) | [QuarticLowerLog](WeakNets/QuarticLowerLog/Statement.lean) | [proof](WeakNets/QuarticLowerLog/Proof.lean) |
 | $\varepsilon_k \le 100(\ln k)^{5/3}k^{-2/3}$ for $k \ge 2$ | Theorem 10 | [ManyUpper](WeakNets/ManyUpper/Statement.lean) | [proof](WeakNets/ManyUpper/Proof.lean) |
-| $\varepsilon_k \le C(\ln k(1+\ln\ln k))^{2/3}k^{-2/3}$ for some $C$ and all $k \ge 3$ | Theorem 11 | [FewerLogs](WeakNets/FewerLogs/Statement.lean) | [proof](WeakNets/FewerLogs/Proof.lean) |
+| $\varepsilon_k \le Ck^{-2/3}$ for some $C$ and all $k \ge 1$ | Theorem 11 | [NoLog](WeakNets/NoLog/Statement.lean) | [proof](WeakNets/NoLog/Proof.lean) |
 | three candidates suffice for a Condorcet-winning set | Corollary 16.1 | [Condorcet](WeakNets/Condorcet/Statement.lean) | [proof](WeakNets/Condorcet/Proof.lean) |
 
 Each `Statement.lean` defines `P.Target`, and each `Proof.lean` proves `P.main : P.Target`, inside the
@@ -75,7 +75,7 @@ Azevedo and Ulysse Hennebelle ([arXiv:2608.27653](https://arxiv.org/abs/2608.276
 large $k$ go back to Boris Bukh, Jiří Matoušek and Gabriel Nivasch
 ([arXiv:0812.5039](https://arxiv.org/abs/0812.5039)). The bounds in `GrowthLower`, `QuarticLower` and `QuarticLowerLog` use ideas of
 Chaya Keller ([hexagonmath.org/2612.03333](https://hexagonmath.org/2612.03333v1)) and of Sujoy Bhore, Reilly Browne and Da Wei Zheng
-([arXiv:2610.40982](https://arxiv.org/abs/2610.40982)). The upper bounds `ManyUpper` and `FewerLogs` follow Natan Rubin
+([arXiv:2610.40982](https://arxiv.org/abs/2610.40982)). The upper bounds `ManyUpper` and `NoLog` follow Natan Rubin
 ([arXiv:1808.02686](https://arxiv.org/abs/1808.02686)).
 
 The proofs were found and written in Lean by GPT-6.3 Astra (OpenAI) and Claude Opus 5.6 (Anthropic).
