@@ -1,7 +1,9 @@
-# Small weak ε-nets in the plane
+# Weak ε-nets in the plane
 
-Lean 4 proofs for the paper *Small weak ε-nets in the plane: the exact constant for three points and
-bounds for four, five and more* by Wenkun He.
+Lean 4 proofs for two papers by Wenkun He.
+
+* **[A]** *Small weak ε-nets in the plane: the exact constant for three points is 1/2, and tighter bounds for more*
+* **[B]** *Weak ε-nets in the plane: an $O(\varepsilon^{-3/2})$ upper bound and an $\Omega(\varepsilon^{-1}\log^4\frac1\varepsilon/(\log\log\frac1\varepsilon)^3)$ lower bound*
 
 Let $\varepsilon_k$ be the least real number with the following property. For every finite set $P$ in the
 plane there are at most $k$ points of the plane that meet every convex set containing more than
@@ -11,23 +13,23 @@ $\varepsilon_k|P|$ points of $P$.
 
 | Result | Paper | Statement | Proof |
 | --- | --- | --- | --- |
-| $\varepsilon_3 = 1/2$, attained | Theorem 1 | [ThreeValue](WeakNets/ThreeValue/Statement.lean) | [proof](WeakNets/ThreeValue/Proof.lean) |
-| three points meet every convex strict majority | Theorem 1(a) | [ThreeUpper](WeakNets/ThreeUpper/Statement.lean) | [proof](WeakNets/ThreeUpper/Proof.lean) |
-| no ratio below $1/2$ works for three points | Theorem 1(b) | [ThreeLower](WeakNets/ThreeLower/Statement.lean) | [proof](WeakNets/ThreeLower/Proof.lean) |
-| $\varepsilon_4 \le 6/13$ | Theorem 2 | [FourUpper](WeakNets/FourUpper/Statement.lean) | [proof](WeakNets/FourUpper/Proof.lean) |
-| $\varepsilon_4 \ge 4/9$ | Theorem 2 | [FourLower](WeakNets/FourLower/Statement.lean) | [proof](WeakNets/FourLower/Proof.lean) |
-| $\varepsilon_5 \le 5/12$ | Theorem 3 | [FiveUpper](WeakNets/FiveUpper/Statement.lean) | [proof](WeakNets/FiveUpper/Proof.lean) |
-| $\varepsilon_5 \ge 2/5$ | Theorem 3 | [FiveLower](WeakNets/FiveLower/Statement.lean) | [proof](WeakNets/FiveLower/Proof.lean) |
-| $\varepsilon_6 \ge 5/14$, $\varepsilon_7 \ge 149/450$ | Theorem 4 | [SixSevenLower](WeakNets/SixSevenLower/Statement.lean) | [proof](WeakNets/SixSevenLower/Proof.lean) |
-| $\varepsilon_8 \ge 11/36$, $\varepsilon_9 \ge 5/18$ | Theorem 4 | [EightNineLower](WeakNets/EightNineLower/Statement.lean) | [proof](WeakNets/EightNineLower/Proof.lean) |
-| for $k\ge1$, no $\varepsilon \in (0,1)$ with $k\varepsilon < \frac{3}{4\ln 2}\log_2(1/\varepsilon)$ works for $k$ points | Theorem 5 | [EveryKLower](WeakNets/EveryKLower/Statement.lean) | [proof](WeakNets/EveryKLower/Proof.lean) |
-| lower bounds for $10 \le k \le 21$, and $\varepsilon_k > 4/(k+5)$ for $k \ge 22$ | Theorems 6 and 7 | [TenUpLower](WeakNets/TenUpLower/Statement.lean) | [proof](WeakNets/TenUpLower/Proof.lean) |
-| $k\varepsilon_k \ge (\ln k)^2/(60\ln\ln k)$ for $k \ge 3$ | Theorem 8 | [GrowthLower](WeakNets/GrowthLower/Statement.lean) | [proof](WeakNets/GrowthLower/Proof.lean) |
-| $k\varepsilon_k \ge (\ln k/\ln\ln k)^4/(896\cdot 128^4)$ for $k \ge 3$ | Theorem 9(a) | [QuarticLower](WeakNets/QuarticLower/Statement.lean) | [proof](WeakNets/QuarticLower/Proof.lean) |
-| $k\varepsilon_k \ge c(\ln k)^4/(\ln\ln k)^3$ for some $c>0$ and all $k \ge 3$ | Theorem 9(b) | [QuarticLowerLog](WeakNets/QuarticLowerLog/Statement.lean) | [proof](WeakNets/QuarticLowerLog/Proof.lean) |
-| $\varepsilon_k \le 100(\ln k)^{5/3}k^{-2/3}$ for $k \ge 2$ | Theorem 10 | [ManyUpper](WeakNets/ManyUpper/Statement.lean) | [proof](WeakNets/ManyUpper/Proof.lean) |
-| $\varepsilon_k \le Ck^{-2/3}$ for some $C$ and all $k \ge 1$ | Theorem 11 | [NoLog](WeakNets/NoLog/Statement.lean) | [proof](WeakNets/NoLog/Proof.lean) |
-| three candidates suffice for a Condorcet-winning set | Corollary 15.1 | [Condorcet](WeakNets/Condorcet/Statement.lean) | [proof](WeakNets/Condorcet/Proof.lean) |
+| $\varepsilon_3 = 1/2$, attained | [A] Theorem 1 | [ThreeValue](WeakNets/ThreeValue/Statement.lean) | [proof](WeakNets/ThreeValue/Proof.lean) |
+| three points meet every convex strict majority | [A] Theorem 1(a) | [ThreeUpper](WeakNets/ThreeUpper/Statement.lean) | [proof](WeakNets/ThreeUpper/Proof.lean) |
+| no ratio below $1/2$ works for three points | [A] Theorem 1(b) | [ThreeLower](WeakNets/ThreeLower/Statement.lean) | [proof](WeakNets/ThreeLower/Proof.lean) |
+| $\varepsilon_4 \le 6/13$ | [A] Theorem 2(a) | [FourUpper](WeakNets/FourUpper/Statement.lean) | [proof](WeakNets/FourUpper/Proof.lean) |
+| $\varepsilon_4 \ge 4/9$ | [A] Theorem 2(a) | [FourLower](WeakNets/FourLower/Statement.lean) | [proof](WeakNets/FourLower/Proof.lean) |
+| $\varepsilon_5 \le 5/12$ | [A] Theorem 2(b) | [FiveUpper](WeakNets/FiveUpper/Statement.lean) | [proof](WeakNets/FiveUpper/Proof.lean) |
+| $\varepsilon_5 \ge 2/5$ | [A] Theorem 2(b) | [FiveLower](WeakNets/FiveLower/Statement.lean) | [proof](WeakNets/FiveLower/Proof.lean) |
+| $\varepsilon_6 \ge 5/14$, $\varepsilon_7 \ge 149/450$ | [A] Theorem 2(c) | [SixSevenLower](WeakNets/SixSevenLower/Statement.lean) | [proof](WeakNets/SixSevenLower/Proof.lean) |
+| $\varepsilon_8 \ge 11/36$, $\varepsilon_9 \ge 5/18$ | [A] Theorem 2(c) | [EightNineLower](WeakNets/EightNineLower/Statement.lean) | [proof](WeakNets/EightNineLower/Proof.lean) |
+| for $k\ge1$, no $\varepsilon \in (0,1)$ with $k\varepsilon < \frac{3}{4\ln 2}\log_2(1/\varepsilon)$ works for $k$ points | [B] Theorem 4 | [EveryKLower](WeakNets/EveryKLower/Statement.lean) | [proof](WeakNets/EveryKLower/Proof.lean) |
+| lower bounds for $10 \le k \le 21$, and $\varepsilon_k > 4/(k+5)$ for $k \ge 22$ | [B] Section 3 and Theorem 5 | [TenUpLower](WeakNets/TenUpLower/Statement.lean) | [proof](WeakNets/TenUpLower/Proof.lean) |
+| $k\varepsilon_k \ge (\ln k)^2/(60\ln\ln k)$ for $k \ge 3$ | [B] Theorem 6 | [GrowthLower](WeakNets/GrowthLower/Statement.lean) | [proof](WeakNets/GrowthLower/Proof.lean) |
+| $k\varepsilon_k \ge (\ln k/\ln\ln k)^4/(896\cdot 128^4)$ for $k \ge 3$ | [B] Theorem 2(a) | [QuarticLower](WeakNets/QuarticLower/Statement.lean) | [proof](WeakNets/QuarticLower/Proof.lean) |
+| $k\varepsilon_k \ge c(\ln k)^4/(\ln\ln k)^3$ for some $c>0$ and all $k \ge 3$ | [B] Theorem 2(b) | [QuarticLowerLog](WeakNets/QuarticLowerLog/Statement.lean) | [proof](WeakNets/QuarticLowerLog/Proof.lean) |
+| $\varepsilon_k \le 100(\ln k)^{5/3}k^{-2/3}$ for $k \ge 2$ | [B] Theorem 3 | [ManyUpper](WeakNets/ManyUpper/Statement.lean) | [proof](WeakNets/ManyUpper/Proof.lean) |
+| $\varepsilon_k \le Ck^{-2/3}$ for some $C$ and all $k \ge 1$ | [B] Theorem 1 | [NoLog](WeakNets/NoLog/Statement.lean) | [proof](WeakNets/NoLog/Proof.lean) |
+| three candidates suffice for a Condorcet-winning set | [A] Corollary 5.1 | [Condorcet](WeakNets/Condorcet/Statement.lean) | [proof](WeakNets/Condorcet/Proof.lean) |
 
 Each `Statement.lean` defines `P.Target`, and each `Proof.lean` proves `P.main : P.Target`, inside the
 namespace `WeakNets.<Result>`. Most statements use the predicate
@@ -43,7 +45,7 @@ with `Plane := EuclideanSpace ℝ (Fin 2)`.
 
 Some points to note:
 
-* The recurrence calculations in Section 14 and the discrete Voronoi game in Corollary 15.2 are outside the formalized results.
+* The recurrence calculations in Appendix E of [A] and the discrete Voronoi game in Corollary 5.2 of [A] are outside the formalized results.
 * In `Condorcet` the winning set can be empty only when there are no voters.
 
 ## Build and check
