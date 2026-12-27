@@ -1,0 +1,60 @@
+\begin{figure}[!t]
+\centering
+\makebox[\textwidth][c]{\begin{tikzpicture}[font=\footnotesize, line width=0.6pt,
+  panel/.style={draw=hSlate, line width=0.8pt, rounded corners=3pt},
+  banner/.style={fill=hCard, text=white, font=\footnotesize\bfseries, rounded corners=3pt,
+    inner xsep=4.5pt, inner ysep=2pt, text height=1.6ex, text depth=0.45ex},
+  box/.style={draw=hNavy!85!black, rounded corners=3pt, align=center, inner sep=2pt, minimum height=0.8cm},
+  agent/.style={box, fill=hPeri!13, draw=hPeri!70!hNavy, minimum width=2.3cm},
+  tool/.style={box, sharp corners, fill=hNavy!9, minimum width=3.0cm},
+  goal/.style={box, sharp corners, fill=hGold!40, draw=hGold!85!black, line width=1pt, minimum width=3.0cm},
+  note/.style={font=\scriptsize, text=hSlate, inner sep=1.5pt, align=center},
+  rnote/.style={note, font=\footnotesize, text=hCard},
+  arr/.style={->, draw=hGrey!85!black, line width=0.7pt, >={Stealth[length=4pt]}},
+  rarr/.style={arr, draw=hCard, line width=0.8pt}]
+  \draw[panel] (0,-0.2) rectangle (3.5,4.6);
+  \draw[panel] (4.6,-0.2) rectangle (11.7,4.6);
+  \draw[panel] (12.9,-0.2) rectangle (16.3,4.6);
+  \node[banner] at (1.75,4.6) {Statement};
+  \node[banner] at (8.15,4.6) {Proof search by agents};
+  \node[banner] at (14.6,4.6) {Lean gate};
+  \node[tool] (prob) at (1.75,3.75) {\textbf{Problem}\\[-1pt]{\scriptsize known bounds, target}};
+  \node[agent, minimum width=3.0cm] (form) at (1.75,2.6) {\textbf{Formalizer}\\[-1pt]{\scriptsize target in Lean}};
+  \node[agent, minimum width=3.0cm] (fid) at (1.75,1.45) {\textbf{Fidelity reviewer}\\[-1pt]{\scriptsize Lean versus problem}};
+  \node[goal] (frozen) at (1.75,0.35) {\textbf{Frozen statement}\\[-1pt]{\scriptsize hash recorded}};
+  \draw[arr] (prob) -- (form);
+  \draw[arr] (form) -- (fid);
+  \draw[arr] (fid) -- (frozen);
+  \node[agent] (expl) at (6.1,3.0) {\textbf{Explorers}\\[-1pt]{\scriptsize several approaches}};
+  \node[agent] (crit) at (10.2,3.0) {\textbf{Blind critics}\\[-1pt]{\scriptsize other model}};
+  \node[agent] (prov) at (10.2,0.7) {\textbf{Provers}\\[-1pt]{\scriptsize plan to Lean}};
+  \node[tool, minimum width=2.3cm] (ledg) at (6.1,0.7) {\textbf{Ledger}\\[-1pt]{\scriptsize failures and notes}};
+  \draw[arr] (expl) -- node[note, above] {plans} (crit);
+  \draw[arr] (crit) -- node[note, right] {sound\\plans} (prov);
+  \draw[arr] (prov) -- node[note, below] {notes} (ledg);
+  \draw[arr] (ledg) -- node[note, left] {next\\round} (expl);
+  \draw[arr] (crit.south west) -- node[note, fill=white] {fatal gaps} (ledg.north east);
+  \node[tool] (comp) at (14.6,3.75) {\textbf{Compile}\\[-1pt]{\scriptsize no error, no \texttt{sorry}}};
+  \node[tool] (axio) at (14.6,2.6) {\textbf{Type and axioms}\\[-1pt]{\scriptsize three standard axioms}};
+  \node[tool] (repl) at (14.6,1.45) {\textbf{Kernel replay}\\[-1pt]{\scriptsize every declaration}};
+  \node[goal] (acc) at (14.6,0.35) {\textbf{Accepted}\\[-1pt]{\scriptsize gate run once more}};
+  \draw[arr] (comp) -- (axio);
+  \draw[arr] (axio) -- (repl);
+  \draw[arr] (repl) -- (acc);
+  \draw[rarr] (frozen.east) -- (4.05,0.35) |- (expl.west);
+  \node[rnote, rotate=90, anchor=south] at (4.05,1.75) {target};
+  \draw[rarr] (prov.east|-0,0.85) -- (12.2,0.85) |- (comp.west);
+  \draw[draw=hCard, line width=0.8pt] (expl.north) -- (6.1,3.95) -- node[rnote, above] {complete Lean proof} (11.4,3.95) -- (12.2,3.95) -- (12.2,3.75);
+  \node[rnote, rotate=90, anchor=south] at (12.2,2.2) {Lean proof};
+  \draw[rarr] (axio.west) -- (12.6,2.6) |- (prov.east|-0,0.5);
+  \node[rnote, rotate=90, anchor=north] at (12.6,1.5) {errors};
+  \draw[rarr] (acc.south) -- (14.6,-0.6) -- node[rnote, below] {sharper target after each accepted bound} (-0.2,-0.6) |- (prob.west);
+\end{tikzpicture}}
+\caption{The workflow that produced the proofs. An agent writes the target in Lean, and an agent of the other model
+compares it with the problem before it is frozen. In each round several explorers can work in parallel. Their plans are
+refereed without the name of the author, and provers turn sound plans into Lean. An explorer that already has a complete
+Lean proof sends it to the gate directly. The gate is a fixed program and contains no language model. Only its verdict
+decides whether a bound is accepted. Lavender boxes are agents, run with GPT-6.3 Astra or Claude Opus~5.6.}
+\label{fig:harness}
+\end{figure}
+

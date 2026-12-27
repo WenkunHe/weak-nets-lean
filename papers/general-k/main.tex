@@ -1,0 +1,2618 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Weak epsilon-nets in the plane: improved upper and lower bounds},
+  pdfauthor={Wenkun He}
+}
+
+\setlength{\emergencystretch}{2em}
+\makeatletter
+\def\@listi{\leftmargin\leftmargini\topsep 4pt plus 2pt minus 1pt\parsep 1pt plus 1pt\itemsep 2pt plus 1pt}
+\let\@listI\@listi
+\makeatother
+
+\numberwithin{equation}{section}
+
+\theoremstyle{plain}
+\newtheorem{mainthm}{Theorem}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\sign}{sign}
+\DeclareMathOperator{\kept}{kept}
+
+\newcommand{\RR}{\mathbb R}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cC}{\mathcal C}
+\newcommand{\cJ}{\mathcal J}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\title{Weak $\eps$-nets in the plane: an $O(\eps^{-3/2})$ upper bound\\
+and an $\Omega\bigl(\eps^{-1}\log^4\frac1\eps\big/(\log\log\frac1\eps)^3\bigr)$ lower bound}
+\author{Wenkun He\thanks{Department of Electrical Engineering and Computer Science, Massachusetts Institute of Technology. Email: \href{mailto:wenkun03@mit.edu}{\texttt{wenkun03@mit.edu}}.}}
+\date{December 27, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For a finite planar set $P$, a \emph{weak $\eps$-net} is a finite set of points anywhere in the plane that hits every convex set containing more than $\eps\abs P$ points of $P$.
+For $0<\eps\le1$ we show that $O(\eps^{-3/2})$ points suffice. This removes the factor $\eps^{-\gamma}$ from Rubin's bound
+$O(\eps^{-3/2-\gamma})$ for every fixed $\gamma>0$.
+As $\eps\to0^+$, the worst-case minimum net size is $\Omega\bigl(\eps^{-1}\log^4(1/\eps)/(\log\log(1/\eps))^3\bigr)$. The best previous planar order known to us, due to Keller, is $\eps^{-1}\log^2(1/\eps)/(\log\log(1/\eps))^{1/2}$.
+For each integer $k\ge1$, write $\eps_k$ for the least $\eps$ at which $k$ points suffice for every $P$. Our explicit bounds include
+$\eps_k\le100\,(\ln k)^{5/3}k^{-2/3}$ for $k\ge2$, $k\,\eps_k\ge\frac3{4\ln2}\log_2(1/\eps_k)$ for every $k$, and $\eps_k>4/(k+5)$ for $k\ge22$.
+The threshold claims in Table~\ref{tab:targets} are proved in Lean~4.
+\end{abstract}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.93\textwidth]{fig_large.pdf}
+\caption{In (a), $\eps_k$ lies between the gray curves below and the red curves above. Both panels use dashes for earlier bounds.
+(a)~The dashed upper curve is $\sqrt{7/k}$ from Alon92~\cite{ABFK}.
+The solid upper curve takes the smaller of this and $100(\ln k)^{5/3}k^{-2/3}$
+(Theorem~\ref{thm:manyupper}). They separate near $k=10^{27.5}$.
+The lower curves are those in (b) divided by $k$.
+(b)~Lower bounds on $k\,\eps_k$, with logarithmic scales for $\log_{10}k$ and $k\,\eps_k$.
+The dashed curve is the larger of $8/7$ from Ashok12~\cite{AAG} and $(\log_2k+2)/128$ derived from Bukh11~\cite{BMN}.
+The solid curve takes the strongest of Theorems~\ref{thm:log}, \ref{thm:grow} and~\ref{thm:quart}(a),
+switching near $10^{256.6}$ and $10^{1.62\cdot10^6}$. We omit Theorem~\ref{thm:quart}(b)
+and the bounds of Rubin~\cite{Rubin} and Keller~\cite{Keller}.}
+\label{fig:large}
+\end{figure}
+
+\section{Introduction}\label{sec:intro}
+
+\subsection{Results}
+
+Let $P$ be a finite set of planar \emph{sites}. Place finitely many \emph{probes} anywhere in the plane. For $\eps\in\RR$, call a convex set $C$ \emph{large} if $\abs{P\cap C}>\eps\abs P$. The probes form a \emph{weak $\eps$-net} for $P$ if every large convex set contains a probe. We study how the worst-case minimum number of probes grows as $\eps\to0^+$.
+
+Fix an integer $k\ge1$. Call $\eps$ \emph{admissible for $k$ probes} if, for each $P$, we can place at most $k$ probes so that every convex set avoiding them contains at most $\eps\abs P$ sites. By~\cite[Section~1]{HeA}, the admissible thresholds form a closed half-line with left endpoint $\eps_k$.
+
+\begin{mainthm}\label{thm:nolog}
+There is an absolute constant $C$ such that for every $k\ge1$
+\[
+  \eps_k\le C\,k^{-2/3} .
+\]
+\end{mainthm}
+
+\begin{mainthm}\label{thm:quart}
+There is an absolute constant $c>0$ such that for every $k\ge3$
+\[
+  \text{(a)}\quad k\,\eps_k\ge\frac1{896\cdot128^4}\Bigl(\frac{\ln k}{\ln\ln k}\Bigr)^4
+  \qquad\text{and}\qquad
+  \text{(b)}\quad k\,\eps_k\ge c\,\frac{(\ln k)^4}{(\ln\ln k)^3} .
+\]
+\end{mainthm}
+
+In terms of $r=1/\eps$, Theorem~\ref{thm:nolog} gives weak $\eps$-nets of $O(r^{3/2})$ points
+(Proposition~\ref{prop:nolognet}), and Theorem~\ref{thm:quart}(b) shows that for large $r$ some finite sets require at least
+$c'\,r(\ln r)^4/(\ln\ln r)^3$ points, with an absolute constant $c'>0$. The remaining theorems have explicit constants.
+
+\begin{mainthm}\label{thm:manyupper}
+For every $k\ge2$ we have
+\[
+  \eps_k\le100\,(\ln k)^{5/3}\,k^{-2/3}.
+\]
+\end{mainthm}
+
+\begin{mainthm}\label{thm:log}
+For every $k\ge1$ we have
+\[
+  k\,\eps_k\ge\frac3{4\ln2}\,\log_2\frac1{\eps_k} .
+\]
+Equivalently, let $0<\eps<1$. If $k<\frac3{4\ln2}\cdot\frac1\eps\log_2\frac1\eps$, then some finite
+$P\subset\RR^2$ has no weak $\eps$-net of at most $k$ points.
+\end{mainthm}
+
+\begin{mainthm}\label{thm:large}
+For every $k\ge22$ we have $\eps_k>4/(k+5)$.
+\end{mainthm}
+
+\begin{mainthm}\label{thm:grow}
+For every $k\ge3$ we have
+\[
+  k\,\eps_k\ge\frac{(\ln k)^2}{60\,\ln\ln k} .
+\]
+\end{mainthm}
+
+\paragraph{Main ideas.}
+\begin{itemize}
+\item \emph{Sharing a sample.} We partition the plane repeatedly using random lines and vertical walls.
+If the line first assigned to a site passes below either endpoint of a chosen segment $pq$, we look for a partner in the same part.
+We draw partners from one sample of sites shared across rounds.
+Sharing the sample is one of four changes that together give nets of size $O(\eps^{-3/2})$ (Section~\ref{sec:nolog}).
+\item \emph{Four indices.} Keller's construction maps lines of a high-dimensional grid to planar parabolas and obtains several
+directions from each pair of coordinates. We change one coordinate in each of six blocks of size $m$. Four indices specify
+the six positions and give $m^4$ directions per scale. Since $\ln k$ is of order $m\ln m$, this raises the second power of $\ln k$ to
+the fourth, up to powers of $\ln\ln k$ (Figure~\ref{fig:quart}).
+\item \emph{Splitting columns.} For $k\le10^4$ the proof of Theorem~\ref{thm:log} tracks a sum over sites in selected rows
+of a stretched grid (Figure~\ref{fig:split}). Each site contributes the logarithm of the size of its class of columns.
+We bound the drop in this sum as we insert each probe.
+\end{itemize}
+
+\subsection{History}\label{subsec:history}
+
+\begin{table}[t]
+\centering
+\begin{tabular}{@{}lll@{}}
+\toprule
+Source & Year & Bound\\
+\midrule
+Alon et al.~\cite{ABFK} & 1992 & weak $\eps$-nets of at most $7\eps^{-2}$ points\\
+Bukh, Matou\v{s}ek, Nivasch~\cite{BMN} & 2008, 2011 & $\eps_k\ge c\,\log_2k/k$ for $k\ge2$, with $c=1/128$\\
+Ashok, Azmi, Govindarajan~\cite{AAG} & 2012, 2014 & $\eps_k\ge8/(7k)$ for $k\ge2$\\
+Rubin~\cite{Rubin} & 2018, 2022 & weak $\eps$-nets of $O(\eps^{-3/2-\gamma})$ points\\
+ & & for every fixed $\gamma>0$\\
+Keller~\cite{Keller} & 2026 & $\eps_k\ge c'(\log k)^2/(k\sqrt{\log\log k})$ for large $k$,\\
+ & & with $c'>0$ not specified\\
+\bottomrule
+\end{tabular}
+\caption{What was known for small $\eps$ and large $k$. A second year is that of the journal version.
+The constant $1/128$ is not stated in~\cite{BMN}. Lemma~1.2(i) and the proof of Proposition~1.5 in~\cite{BMN} give
+$\eps_k\ge(\log_2k+2)/(128k)$.}
+\label{tab:history}
+\end{table}
+
+For $r=1/\eps>1$, Bukh, Matou\v{s}ek and Nivasch~\cite[Theorem~1.1]{BMN} proved a lower bound of order $r\log r$ on the worst-case minimum net size.
+Keller~\cite[Theorem~1.1]{Keller} raised this to $r(\log r)^2/\sqrt{\log\log r}$ for large $r$.
+Neither theorem specifies the constant. Both papers use a non-strict threshold.
+Their orders carry over to our convention as explained in Section~\ref{sec:log}.
+
+Theorem~\ref{thm:log} gives the explicit lower bound $\frac3{4\ln2}\,r\log_2r$ on worst-case
+net size for all $r>1$. It implies $\eps_k>0.68\,\log_2k/k$ for $k\ge2$
+(Subsection~\ref{subsec:logvalues}). The lower bound on $k\,\eps_k$ in Theorem~\ref{thm:grow}
+has an explicit constant and lies between the two earlier results in asymptotic order.
+It improves on Theorem~\ref{thm:log} for $k\ge10^{257}$.
+Both parts of Theorem~\ref{thm:quart} improve on Keller's order.
+In each fixed dimension $d\ge3$, Bhore, Browne and Zheng~\cite{BBZ} obtain
+a lower bound $\Omega(r^c)$ on net size for some $c>1$.
+
+In the other direction, Alon, B\'ar\'any, F\"uredi and Kleitman~\cite[Theorem~3]{ABFK}
+proved that $7r^2$ points suffice. Rubin~\cite[Theorem~1.1]{Rubin} improved this to
+$O(r^{3/2+\gamma})$ for every fixed $\gamma>0$.
+The proof of Theorem~\ref{thm:manyupper} gives $1530\,r^{3/2}(\ln r)^{5/2}$ points for $r\ge2$
+(Corollary~\ref{cor:netsize}). For Theorem~\ref{thm:nolog} we obtain $O(r^{3/2})$ points
+(Proposition~\ref{prop:nolognet}).
+
+\paragraph{Small $k$.} The companion paper~\cite{HeA} treats small $k$. It proves $\eps_3=1/2$,
+$4/9\le\eps_4\le6/13$ and $2/5\le\eps_5\le5/12$, gives lower bounds for $6\le k\le9$, and surveys the earlier work on small $k$.
+The formula $4/(k+5)$ fits the three-probe result and the known values $\eps_1=2/3$ and $\eps_2=4/7$~\cite{MR}. Theorem~\ref{thm:log} rules it out for $k\ge32$, and Theorem~\ref{thm:large} extends the strict inequality $\eps_k>4/(k+5)$ down to $k=22$. Neither paper uses the other's main results to prove its own.
+
+\paragraph{Sources of the methods.} For Theorems~\ref{thm:log} and~\ref{thm:large} we use variants of the stretched grids of~\cite{BMN}.
+For Theorems~\ref{thm:grow} and~\ref{thm:quart} we adapt Keller's map~\cite{Keller}.
+The quadratic perturbation affects only the second planar coordinate in Section~\ref{sec:grow} and both in Section~\ref{sec:quart}.
+
+Rubin~\cite{Rubin} uses two recursive steps. For Theorem~\ref{thm:manyupper} we handle
+sets crowded in a vertical slab by a quadratic bound and control crossings by repeated random partitions
+with changing pair weights. For Theorem~\ref{thm:nolog} we keep the reweighting, restore induction
+for crowded slabs, and color pairs separately in each vertical region.
+
+\subsection{Upper bounds: random partitions}\label{subsec:planupper}
+
+We partition the plane in many rounds. Each round uses vertical cuts, lines through random pairs of sites, and vertical walls.
+In Section~\ref{sec:manyupper} a pair is bad in a round if its line meets too many vertical walls.
+We double the weights of bad pairs after each round. Most pairs are bad in fewer than half the rounds.
+The net contains the vertices of the partitions and further points on the cuts, chosen by weight, so that a convex set missing the net has little weight on each cut.
+
+Suppose that a convex set $C$ with many sites misses the net. We find two sites $p,q$ of $C$ such that the sites of $C$ between them occupy few parts
+in at least half of the rounds. After a possible reflection, we select many of these sites on or above $pq$.
+We choose pairs that share a part in some round. Outside each pair's slab, few selected sites lie strictly above its line.
+These lines bound cones that are nested for many pairs of apices. For each such pair, segments from the left apex
+to sites in the right cone cross a separating cut inside $C$. Summing over apices and integrating over cone sizes
+gives a contradiction.
+
+For Theorem~\ref{thm:manyupper} (Section~\ref{sec:manyupper}) this costs several logarithms. Section~\ref{sec:nolog} explains where they
+come from and removes them by four changes.
+
+\subsection{Lower bounds for large \texorpdfstring{$k$}{k}: parabolas}\label{subsec:planparabola}
+
+We map a high-dimensional grid to the plane so that selected lines of the grid become chains of sites on parabolas. For each probe
+we mark sites on the chains so that the hull of the unmarked sites of a chain misses all probes. If the probes together need few marks, then some
+chain keeps more than $\eps\abs P$ unmarked sites, which is impossible for a weak $\eps$-net. The bound improves
+with the number of directions of the chains, as long as the cost of a probe stays small. Section~\ref{sec:grow} uses pairs of coordinates and gives Theorem~\ref{thm:grow}.
+Section~\ref{sec:quart} uses four indices and gives Theorem~\ref{thm:quart}.
+
+\subsection{Lower bounds for every \texorpdfstring{$k$}{k}: splitting columns}\label{subsec:planlog}
+
+Start with a grid whose row heights grow geometrically. Each probe can spoil at most one row
+and one column in the sense of Subsection~\ref{subsec:loggrid}. Discard all spoiled rows and columns.
+For each probe we can now choose an open halfplane that avoids it, keeps every
+remaining site above it and, below it, keeps all sites on a prescribed side of its vertical line.
+
+Insert the probes from lowest to highest. In each row, two columns are in the same class if no
+probe already inserted above the row separates them. Each insertion splits at most one class
+per lower row. For a single insertion the sites of all the classes about to split lie in one convex
+set missing every probe, so a weak $\eps$-net allows at most $\eps\abs P$ of them. The same bound
+holds for the sites in the final classes of any one column, taken over all rows.
+Applying these two bounds to the lowest $i$ probes on the rows below all omitted probes gives a
+recursion (Lemma~\ref{lem:prefix}). This proves Theorem~\ref{thm:log} up to $10^4$ probes.
+For more probes both coordinates grow geometrically and we count three symmetric families of pairs of sites.
+
+For Theorem~\ref{thm:large} we return to the first grid. We compare the classes
+before and after a single insertion, giving a different weight to the nearest columns on each side
+of the inserted probe. Table~\ref{tab:large} supplies the integer coefficients.
+
+\subsection{Organization}
+
+Sections~\ref{sec:log} and~\ref{sec:grid} prove the lower bounds of Theorems~\ref{thm:log} and~\ref{thm:large}, and
+Sections~\ref{sec:grow} and~\ref{sec:quart} those of Theorems~\ref{thm:grow} and~\ref{thm:quart}.
+Sections~\ref{sec:manyupper} and~\ref{sec:nolog} prove the upper bounds of Theorems~\ref{thm:manyupper} and~\ref{thm:nolog}.
+For the Lean statements see Section~\ref{sec:lean}, and for individual contributions see Section~\ref{sec:workflow}. Read auxiliary symbols locally except where we continue an earlier construction, as in Section~\ref{sec:grid}.
+
+\section{A lower bound for every number of probes}\label{sec:log}
+
+In this section we prove Theorem~\ref{thm:log}.
+
+The constant $3/(4\ln2)$ is about $1.082$. Bukh, Matou\v{s}ek and Nivasch~\cite[Theorem~1.1]{BMN} proved a bound of the same order,
+without a stated constant. Both~\cite{BMN} and~\cite{Keller} require the net to meet convex sets
+containing at least $\eps\abs P$ sites. For nonempty $P$ and $0<\eps<1/2$, a finite weak $\eps$-net
+in our convention is a weak $2\eps$-net in theirs. Thus both asymptotic orders apply here.
+By Section~\ref{sec:intro}, $\eps$ is admissible for $k$ probes exactly when $\eps\ge\eps_k$.
+Put $\theta=3/(4(\ln2)^2)=1.5610\dots$. Since $\frac3{4\ln2}\log_2\frac1\eps=\theta\ln\frac1\eps$, we have to show that
+\begin{equation}\label{eq:loggoal}
+  k\eps\ge\theta\ln\tfrac1\eps\qquad\text{for every }\eps\in(0,1)\text{ that is admissible for }k\text{ probes.}
+\end{equation}
+We use two stretched grids inspired by~\cite{BMN}. For $k\le10^4$ the grid is stretched in one direction only, and we count
+splits of classes of columns. For larger $k$ both coordinates of the sites grow geometrically, and we count pairs of sites.
+A threefold symmetry gives more of these pairs.
+
+\subsection{The grid and the sets that miss all probes}\label{subsec:loggrid}
+
+Let $k\ge1$, and let $\eps\in(0,1)$ be admissible for $k$ probes. For an integer $n\ge1$ put
+\[
+  m=n+k,\qquad M=4m+2,\qquad P=\{(x,M^s):x,s\in\{0,\dots,m-1\}\}.
+\]
+Let $Q$ be a weak $\eps$-net for $P$ with at most $k$ probes, and put $A=\eps\,m^2$. Every convex set that misses $Q$
+contains at most $A$ sites.
+
+A probe $(u,v)$ spoils a column $x$ if $\abs{x-u}<1/4$, and it spoils a row $y$ if $v\le y<Mv$. It spoils at most one
+column. It also spoils at most one row, since the row after $y\ge v$ has height $My\ge Mv$. Choose a
+set $X$ of exactly $n$ columns and a set $Y$ of exactly $n$ rows that no probe spoils.
+
+\begin{lemma}\label{lem:selection}
+Let $S\subseteq X\times Y$. Suppose that for each probe $(u,v)\in Q$ one of the following holds.
+\begin{enumerate}
+\item[(a)] Every $(x,y)\in S$ satisfies $y<v$.
+\item[(b)] There is a real number $\xi$ such that every $(x,y)\in S$ with $y<v$ satisfies
+$x<u\Leftrightarrow\xi<u$.
+\end{enumerate}
+Then $\abs S\le A$.
+\end{lemma}
+
+\begin{proof}
+For each probe $(u,v)$ we find an open halfplane that contains $S$ and misses the probe. In case (a) take
+$\{y<v\}$. In case (b) take $\{x>u\}$ if $u<0$, $\{x<u\}$ if $u>m$, and $\{y>0\}$ if
+$v\le0$. Otherwise $0\le u\le m$ and $v>0$, and we take
+\[
+  \{(x,y):v\,(1+\delta(x-u))<y\},\qquad\delta=\begin{cases}4,&\xi<u,\\-4,&\xi\ge u.\end{cases}
+\]
+The probe does not satisfy this inequality. Let $(x,y)\in S$. If $y<v$, then (b) and the choice of $X$ give
+$\delta(x-u)\le-1$, so the left side is at most $0$. If $y\ge v$, then $y\ge Mv$ by the choice of $Y$, and the left side is
+at most $v(1+4m)<Mv$.
+
+The intersection of these halfplanes is convex, contains $S$ and misses $Q$. Hence $\abs S\le A$.
+\end{proof}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\textwidth]{fig_split.pdf}
+\caption{Classes of columns. The sketches use a logarithmic height scale. (a)~In each
+row the probes above it divide the columns into classes. The dark cells show the class of the column $x$ in each row.
+Together they form a set of the first kind in~\eqref{eq:firstkind}. (b)~The next probe $q=(u,v)$ is inserted above the
+earlier ones. In each lower row it splits only the class around $u$. The dark cells form a set of the second kind
+in~\eqref{eq:secondkind}.}
+\label{fig:split}
+\end{figure}
+
+\subsection{Classes and splits}\label{subsec:splits}
+
+Let $T\subseteq Q$, let $y\in Y$ be a row, and let $\xi\in\RR$. Put
+\[
+  B_T(y,\xi)=\{x\in X:\ x<u\Leftrightarrow\xi<u\ \text{ for every }(u,v)\in T\text{ with }v>y\}.
+\]
+For $x\in X$, call $B_T(y,x)$ the \emph{class} of $x$ in row $y$. The classes in one row partition $X$. Two columns
+are in the same class if no probe of $T$ above the row separates them (Figure~\ref{fig:split}).
+
+Lemma~\ref{lem:selection} applies to two kinds of sets. First fix a column $x\in X$. The set of all $(x',y)$ with
+$y\in Y$ and $x'\in B_Q(y,x)$ satisfies (b) for every probe with $\xi=x$. Hence
+\begin{equation}\label{eq:firstkind}
+  \sum_{y\in Y}\abs{B_Q(y,x)}\le A\qquad\text{for every }x\in X .
+\end{equation}
+Second, list the $g\le k$ probes as $q_i=(u_i,v_i)$ in nondecreasing order of height,
+breaking ties arbitrarily. Put $T_0=\varnothing$ and $T_i=\{q_1,\ldots,q_i\}$ for $1\le i\le g$. The set of all $(x',y)$ with $y\in Y$, $y<v_i$ and
+$x'\in B_{T_{i-1}}(y,u_i)$ satisfies (b) with $\xi=u_i$ for the probes in $T_{i-1}$. It satisfies (a) for all other
+probes, since their heights are at least $v_i$. Hence
+\begin{equation}\label{eq:secondkind}
+  \sum_{y\in Y,\ y<v_i}\abs{B_{T_{i-1}}(y,u_i)}\le A\qquad\text{for }i=1,\dots,g .
+\end{equation}
+
+\begin{lemma}\label{lem:potential}
+Let $Y'\subseteq Y$, and for $T\subseteq Q$ put
+\[
+  \Phi(T)=\sum_{y\in Y'}\sum_{x\in X}\ln\abs{B_T(y,x)}.
+\]
+Then $\Phi(T_{i-1})-\Phi(T_i)\le A\ln2$ for $i=1,\dots,g$.
+\end{lemma}
+
+\begin{proof}
+Write $q_i=(u,v)$ and $T=T_{i-1}$. Rows with $y\ge v$ do not change. Consider a row $y<v$, and let
+$J=B_T(y,u)$.
+
+Let $x\in X\setminus J$. Then some probe $(u',v')\in T$ with $v'>y$ separates $x$ from $u$, that is, exactly one of $x<u'$ and
+$u<u'$ holds. All columns in the class of $x$ are on the same side of $u'$ as $x$. So they are all on the same side of
+$u$, and the new probe does not split this class.
+
+If $J$ is empty, the contribution of the row does not change.
+Otherwise $J$ is one class, and the new probe splits it into two parts of sizes $l$ and $r$, one of which may be empty. The
+contribution of the row to $\Phi$ decreases by
+\[
+  (l+r)\ln(l+r)-l\ln l-r\ln r\le(l+r)\ln2=\abs J\ln2 ,
+\]
+with the convention $0\ln0=0$. Indeed, the binary entropy of $l/(l+r)$ is at most one bit. Sum over the
+rows $y\in Y'$ with $y<v$ and use~\eqref{eq:secondkind}.
+\end{proof}
+
+\subsection{At most ten thousand probes}\label{subsec:recursion}
+
+If $j$ probes lie above a row, the row has at most $j+1$ classes, of mean size at least $n/(j+1)$.
+For a fixed column,~\eqref{eq:firstkind} bounds the sum of its class sizes across rows.
+We apply the same argument to the lowest $i$ probes on the rows below all the omitted probes.
+This gives a recursion for the number of such rows.
+
+For a row $y\in Y$ let $t(y)$ be the number of probes $(u,v)\in Q$ with $v\le y$. For $i\ge0$ put
+\[
+  Y_i=\{y\in Y:t(y)\le i\},\qquad R_i=\frac nA\,\abs{Y_i},
+\]
+and $T_i=Q$ if $i>g$. Then $R_0\le R_1\le\cdots$, and $R_k=n^2/A$. For real $a>1$ and integers $j\ge0$ put
+\[
+  G(j)=\ln w+\frac aw,\qquad w=\min(j+1,a) .
+\]
+We have $G(0)=a$, and $G(j)=1+\ln a$ for $j\ge a-1$. The function $w\mapsto\ln w+a/w$ decreases on $(0,a]$, so the numbers $G(j)$ do not increase with $j$.
+
+\begin{lemma}\label{lem:prefix}
+For every real $a>1$ and every integer $i\ge0$ we have
+\begin{equation}\label{eq:recursion}
+  a\,R_i\le a+i\ln2+\sum_{j=0}^{i-1}\bigl(G(j)-G(j+1)\bigr)R_{i-1-j} .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Let $y\in Y_i$. The probes of height at most $y$ are the $t(y)$ lowest ones, so they belong to $T_i$. Hence all
+probes outside $T_i$ are above $y$, and at most $i-t(y)$ probes of $T_i$ are above $y$. For $x\in X$ put
+\[
+  \beta_y(x)=\frac1n\abs{B_{T_i}(y,x)},\qquad S_y=\frac1n\sum_{x\in X}\beta_y(x),\qquad C_y=\frac1n\sum_{x\in X}\ln\frac1{\beta_y(x)} .
+\]
+Fix $x$. The set of all $(x',y)$ with $y\in Y_i$ and $x'\in B_{T_i}(y,x)$ satisfies condition (b) of Lemma~\ref{lem:selection} with $\xi=x$ for the probes in
+$T_i$ and condition (a) for all others. So $\sum_{y\in Y_i}\beta_y(x)\le A/n$, and averaging over $x$ gives $\sum_{y\in Y_i}S_y\le A/n$. Lemma~\ref{lem:potential} with
+$Y'=Y_i$, applied to at most $i$ insertions, gives $\sum_{y\in Y_i}C_y\le(A/n)\,i\ln2$.
+
+In the row $y$ there are at most $j+1$ classes, where $j=i-t(y)$. If they have sizes $\lambda n$, then the numbers $\lambda$ add up to $1$, and $S_y$ is the sum
+of their squares. So $S_y\ge1/(j+1)$. The logarithm is concave, so $C_y\ge\ln(1/S_y)$. The function $S\mapsto\ln(1/S)+aS$ is smallest at
+$S=1/a$ and increases for $S\ge1/a$. Therefore $C_y+aS_y\ge G(j)$, and
+\[
+  \sum_{y\in Y_i}G(i-t(y))\le\sum_{y\in Y_i}(C_y+aS_y)\le\frac An\,(a+i\ln2) .
+\]
+Exactly $\abs{Y_{i-j}}-\abs{Y_{i-j-1}}$ rows have $t(y)=i-j$, where $Y_{-1}=\varnothing$. Summation by parts turns the left side into
+$G(0)\abs{Y_i}-\sum_{j=0}^{i-1}(G(j)-G(j+1))\abs{Y_{i-1-j}}$. Multiply by $n/A$.
+\end{proof}
+
+\begin{lemma}\label{lem:renewal}
+For $0\le i\le10^4$ we have $\theta\,R_i\ln R_i\le i$, where $0\ln0=0$.
+\end{lemma}
+
+\begin{proof}
+We use the bounds $0.69314<\ln2<0.69315$, $0.4054<\ln\frac32<0.4055$ and $\ln3>1.0986$, which give $1.5610<\theta<1.5611$. For the numerical comparisons here and below, reduce logarithms of positive rational numbers
+by powers of two to $1\le y\le2$. With $u=(y-1)/(y+1)$, summing the geometric tail bound gives
+\[
+  0\le\ln y-2\sum_{j=0}^{29}\frac{u^{2j+1}}{2j+1}
+  \le\frac{2u^{61}}{61(1-u^2)} .
+\]
+For $t=1,1.1$ the Taylor sums for $\mathrm e^{-t}$ through degrees $39$ and $38$ give lower and upper bounds, respectively.
+All these comparisons use rational arithmetic.
+
+For $i\le2$ we use~\eqref{eq:recursion} directly. For $i=0$ it gives $R_0\le1$. For $i=1$ and $a=2$ it gives $2R_1\le2+\ln2+(1-\ln2)R_0\le3$, so $R_1\le\frac32$, and
+$\theta\cdot\frac32\ln\frac32<1$. For $i=2$ and $a=3$ the coefficients of $R_1$ and $R_0$ are $\frac32-\ln2$ and $\ln2+\frac12-\ln3$. Both are positive, and
+\[
+  3R_2\le3+2\ln2+\tfrac32\bigl(\tfrac32-\ln2\bigr)+\ln2+\tfrac12-\ln3=\tfrac{23}4+\tfrac32\ln2-\ln3<5.7 .
+\]
+So $R_2<1.9$, and $\theta\cdot1.9\ln1.9<2$ because $\ln1.9<0.642$.
+
+Now let $3\le i\le10^4$, and suppose that the lemma holds for all smaller indices but that $R=R_i$ satisfies $\theta R\ln R>i$. Then $R>1$.
+Take $a=R$ in~\eqref{eq:recursion} and use $R_{i-1-j}\le R$. The sum telescopes, and we get $G(i)R\le R+i\ln2$. Since $G(i)\ge1+\ln R$, this
+gives $i/\theta<R\ln R\le i\ln2$. We have $3/\theta>1.92>2.3\ln2.3$, where $0.83<\ln2.3<0.833$, and $10^4\ln2<1024\ln1024$. So $2.3<R<1024$. Moreover
+$\ln\frac2R\le\frac2R-1$ gives $R(1+\ln2)\le2+R\ln R\le2+i\ln2$. For $a=\frac32R$ we get
+\[
+  a\le\frac{3(2+i\ln2)}{2(1+\ln2)}<1.78+0.62\,i\le i+1 .
+\]
+
+The function $x\ln x$ is convex, so it lies above its tangent at $R$. For $l<i$ the induction hypothesis gives
+\[
+  l\ge\theta R_l\ln R_l\ge\theta R\ln R+\theta(1+\ln R)(R_l-R)>i+\theta(1+\ln R)(R_l-R) .
+\]
+So $R_l\le R-(i-l)\,u$ with $u=1/(\theta(1+\ln R))$. Insert this into~\eqref{eq:recursion} with $a=\frac32R$, where the coefficients are nonnegative. Since $a\le i+1$, we have $G(i)=1+\ln a$, and summation by
+parts gives
+\[
+  (1+\ln a)R+u\sum_{j=0}^{i-1}\bigl(G(j)-1-\ln a\bigr)\le a+i\ln2 .
+\]
+Let $f(w)=\ln w+a/w-1-\ln a$. This function is convex and nonnegative on $[1,a]$, and $f(a)=0$. The sum above consists of the numbers $f(1),f(2),\dots$ up to the last
+integer below $a$, and of zeros. We compare it with the trapezoids over $[1,2],[2,3],\dots$, the last of which ends at $a$ and may be shorter. The sum is at least
+\[
+  \int_1^af(w)\,dw+\frac{f(1)}2=\bigl(a+\tfrac12\bigr)\ln a-\tfrac32(a-1) .
+\]
+Put $x=\ln R$ and $q=\ln\frac32$. Inserting $a=\frac32R$ and $i\ln2<\theta\ln2\cdot Rx$, dividing by $R$ and multiplying by $\theta(1+x)$ gives
+\begin{equation}\label{eq:key}
+  \Bigl(\frac32+\frac{\mathrm e^{-x}}2\Bigr)(q+x)-\frac94+\frac32\,\mathrm e^{-x}<\theta(1+x)\Bigl((\theta\ln2-1)x+\frac12-q\Bigr) .
+\end{equation}
+
+We show that this is false for $0.83\le x\le6.94$. This interval contains $\ln R$, since $\ln1024=10\ln2<6.94$. We have $\theta\ln2=3/(4\ln2)<1.0821$. So the right side
+of~\eqref{eq:key} is at most $\varrho(x)=1.5611\,(1+x)(0.0821\,x+0.0946)$. The left side is at least $\lambda_1(x)=\frac32(0.4054+x)-\frac94$. Since $\mathrm e^{-1.1}>0.33$, the tangent of
+$\mathrm e^{-x}$ at $1.1$ gives $\mathrm e^{-x}\ge0.33\,(2.1-x)$ for $x\le2.1$. So for $x\le1.85$ the left side is also at least
+\[
+  \lambda_2(x)=\lambda_1(x)+0.33\,(2.1-x)\Bigl(\frac{0.4054+x}2+\frac32\Bigr) .
+\]
+The functions $\lambda_1-\varrho$ and $\lambda_2-\varrho$ are quadratic polynomials with negative leading coefficients. So it suffices to compare values at the ends of the intervals $[0.83,1.85]$
+for $\lambda_2$ and $[1.85,6.94]$ for $\lambda_1$. At $x=0.83$ we have $\lambda_2>0.490$ and $\varrho<0.465$. At $x=1.85$ we have $\lambda_2>1.349$, $\lambda_1>1.133$ and $\varrho<1.097$. At $x=6.94$ we have
+$\lambda_1>8.768$ and $\varrho<8.236$. So~\eqref{eq:key} is false, which proves the lemma.
+\end{proof}
+
+Let $k\le10^4$. Since $R_k=n^2/A=n^2/(\eps(n+k)^2)$ tends to $1/\eps$ as $n\to\infty$, Lemma~\ref{lem:renewal} with $i=k$ gives $\theta\cdot\frac1\eps\ln\frac1\eps\le k$. This
+is~\eqref{eq:loggoal} for $k\le10^4$.
+
+\subsection{A grid that grows in three directions}\label{subsec:hexagon}
+
+Now both coordinates of the sites are powers of $2$. Let $z$ be a site and let $q$ be a probe with positive coordinates. The three numbers $z_1/q_1$, $z_2/q_2$ and $1$
+play the same role. If one of them is at least twice another one, then a simple halfplane contains $z$ and misses $q$. So we let the logarithms of
+the sites fill a hexagon, which is symmetric in the three directions. For an integer $M\ge1$ let
+\[
+  H=\{x\in\mathbb Z^2:\ \abs{x_1},\abs{x_2},\abs{x_1-x_2}\le M\},\qquad P=\{(2^{x_1},2^{x_2}):x\in H\}.
+\]
+Then $\abs P=\abs H=3M^2+3M+1$. For points $x$ in logarithmic coordinates set $x_3=0$.
+For ordinary points $z,q$ set $z_3=q_3=1$. Put
+\[
+  f_1(x)=(x_1-x_2,\,x_1),\qquad f_2(x)=(x_2-x_1,\,x_2),\qquad f_3(x)=(-x_1,\,-x_2) .
+\]
+So $f_i(x)$ consists of the two differences $x_i-x_l$ with $l\ne i$. Each $f_i$ maps $H$ bijectively onto $H$.
+
+Let $V\subset\mathbb Z^2$ be finite. We call a pair $(p,r)\in H\times H$ \emph{free} of $V$ if $p_1<r_1$, $p_2<r_2$, and no $v\in V$ satisfies $p_1\le v_1\le r_1$ and
+$p_2\le v_2\le r_2$. Let $N(V)$ be the number of these pairs.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\textwidth]{fig_hexagon.pdf}
+\caption{(a)~For the blue point $p$, the dashed rays mark ties for the largest coordinate of $r-p$.
+Red points show logarithms of probes. The dark cells show the $r$ retained in Lemma~\ref{lem:charts}
+after rounding the probe differences down. The hull of the corresponding sites $(2^{r_1},2^{r_2})$ misses all probes.
+(b)~The lower half of $H$. The blue points are $(x,-m)$ for $x\in X$.
+Each red $v\in V$ separates columns on opposite sides of $v_1$ from row $v_2$ through row $-1$.}
+\label{fig:hexagon}
+\end{figure}
+
+\begin{lemma}\label{lem:charts}
+Let $\eps\in(0,1)$ be admissible for $k$ probes. Then there are sets $V_1,V_2,V_3\subset\mathbb Z^2$ of at most $k$ elements each such that
+$N(V_1)+N(V_2)+N(V_3)\le\eps\,\abs H^2$.
+\end{lemma}
+
+\begin{proof}
+Let $Q$ be a weak $\eps$-net for $P$ with at most $k$ probes. For a probe $q$ with positive coordinates let $\alpha=(\log_2q_1,\log_2q_2)$, and let $v_i(q)\in\mathbb Z^2$ be the vector
+$f_i(\alpha)$ with both entries rounded down. Let $V_i=\{v_i(q):q\in Q\cap(0,\infty)^2\}$.
+
+Fix $p\in H$, and let $\mathcal R$ be the set of all $r\in H$ for which $(f_i(p),f_i(r))$ is free of $V_i$ for some~$i$. Then $r_i-p_i$ is larger than the other two of the numbers $r_1-p_1$, $r_2-p_2$ and
+$r_3-p_3=0$. So $i$ is determined by $r$. Since each $f_i$ is a bijection of $H$, the sum of $\abs{\mathcal R}$ over all $p\in H$ is $N(V_1)+N(V_2)+N(V_3)$. We show that
+$\abs{\mathcal R}\le\eps\abs H$. For this it suffices to find, for each probe $q$, an open halfplane that misses $q$ and contains the sites $(2^{r_1},2^{r_2})$ for all $r\in\mathcal R$.
+
+If $q_1\le0$ or $q_2\le0$, take the halfplane where this coordinate is positive. Otherwise choose $i$ such that $\alpha_i-p_i$ is the largest of the three numbers $\alpha_1-p_1$, $\alpha_2-p_2$ and
+$\alpha_3-p_3=0$, breaking ties arbitrarily. Let $l$ and $l'$ be the other two indices and take the halfplane
+\[
+  \Bigl\{(z_1,z_2):\ 2\,\frac{z_i}{q_i}<\frac{z_l}{q_l}+\frac{z_{l'}}{q_{l'}}\Bigr\} .
+\]
+At $z=q$ both sides are equal to $2$, so $q$ is not in it. Let $r\in\mathcal R$. For $z=(2^{r_1},2^{r_2})$ the three quotients are $2^{r_1-\alpha_1}$, $2^{r_2-\alpha_2}$ and $2^{r_3-\alpha_3}=1$. So
+it suffices that $r_h-\alpha_h\ge r_i-\alpha_i+1$ for some $h\ne i$.
+
+Let $(f_h(p),f_h(r))$ be free of $V_h$. If $h\ne i$, then $r_h-p_h\ge r_i-p_i+1$ and $\alpha_h-p_h\le\alpha_i-p_i$, and subtraction gives the required inequality. Let $h=i$, and suppose
+that $r_l-\alpha_l<r_i-\alpha_i+1$ for both $l\ne i$. Then $\alpha_i-\alpha_l<r_i-r_l+1$, and $\alpha_i-\alpha_l\ge p_i-p_l$ by the choice of $i$. After rounding down we get
+$p_i-p_l\le\lfloor\alpha_i-\alpha_l\rfloor\le r_i-r_l$ for both $l$. So $v_i(q)$ lies between $f_i(p)$ and $f_i(r)$ in both coordinates, which is impossible for a free pair.
+\end{proof}
+
+\subsection{Counting free pairs}\label{subsec:freepairs}
+
+To bound $N(V)$ from below for $\abs V\le k$, the first argument fixes $r-p$ and counts the pairs excluded by each $v\in V$.
+It gives coefficient $9/2$ for $\ln k$ in the lower bound for $kN(V)/M^4$,
+and hence $3/2<\theta$ in the bound for $k\eps$.
+For the second bound we fix the row of $p$ and raise the row of $r$.
+A point of $V$ in or above the starting row can first separate columns when the upper row reaches it.
+
+\begin{lemma}
+Fix $k\ge1$.\label{lem:freepairs} For $M\to\infty$ we have, uniformly for all $V\subset\mathbb Z^2$ with at most $k$ elements,
+\begin{align}
+  k\,N(V)&\ge\tfrac12\bigl(9\ln\tfrac k2-10\bigr)M^4-o(M^4),\label{eq:unionbound}\\
+  k\,N(V)&\ge\Bigl(4\theta\bigl(2\ln2-1-\tfrac32\ln\tfrac{4\theta}k\bigr)-\tfrac{14}3-3\theta\ln\bigl(1+\tfrac k2\bigr)\Bigr)M^4-o(M^4) .\label{eq:gapbound}
+\end{align}
+\end{lemma}
+
+\begin{proof}[Proof of~\eqref{eq:unionbound}]
+Let $s,t\ge1$ be integers. We count the $p\in H$ for which $(p,p+(s,t))$ is free. In each of the $2M+1$ rows at most $s$ points $p\in H$ have $p+(s,0)\notin H$. In each column at most $t$ points $p'\in H$ have
+$p'+(0,t)\notin H$. For a fixed $v\in V$, the possible lower corners in $\mathbb Z^2$ lie in
+$[v_1-s,v_1]\times[v_2-t,v_2]$, so at most $(s+1)(t+1)$ candidates are lost. Put
+$B_{s,t}=\abs H-(2M+1)(s+t)-k(s+1)(t+1)$. At least $\max(B_{s,t},0)$ points remain.
+For $1\le s\le2M$ and $1\le t\le M$, put $\sigma=s/M$ and $\tau=t/M$. Uniformly in this range,
+$B_{s,t}/M^2=3-2\sigma-2\tau-k\sigma\tau+O_k(1/M)$.
+Summing $\max(B_{s,t},0)$ over just this range and dividing by $M^4$ gives a lower bound
+for $N(V)/M^4$. Up to $O_k(1/M)$ this is a Riemann sum for the positive part
+of $3-2\sigma-2\tau-k\sigma\tau$, which vanishes for $\sigma\ge2$.
+For fixed $\tau\in[0,1]$ the integral of the positive part of
+$3-2\tau-(2+k\tau)\sigma$ over $\sigma\ge0$ is $(3-2\tau)^2/(2(2+k\tau))$. With $\eta=2/k$ and $\zeta=\tau+\eta$ we get
+\[
+  \frac{N(V)}{M^4}+o(1)\ge\int_0^1\frac{(3-2\tau)^2}{2(2+k\tau)}\,d\tau=\frac1{2k}\int_\eta^{1+\eta}\frac{(3+2\eta-2\zeta)^2}\zeta\,d\zeta=\frac1{2k}\Bigl((3+2\eta)^2\ln\bigl(1+\tfrac k2\bigr)-10-4\eta\Bigr) .
+\]
+Since $(3+2\eta)^2\ge9+12\eta$ and $\ln(1+\frac k2)\ge\ln\frac32>\frac13$, this is at least $\frac1{2k}(9\ln\frac k2-10)$.
+\end{proof}
+
+\begin{proof}[Proof of~\eqref{eq:gapbound}]
+\emph{One row.} Since $k$ is fixed and $M\to\infty$, take $M\ge k$. For an integer $1\le m\le M$ consider free pairs
+with $p_2=-m$ and $r_2\le-1$. From the integers in $[-M,M-m]$ delete the first coordinates of
+all elements of $V$. The remaining set $X$ has $\abs X\ge2M-m+1-k\ge1$. All points $(x,y)$ with $x\in X$ and $-m\le y\le-1$ belong to $H$ (Figure~\ref{fig:hexagon}(b)). For $0\le t\le m$ we say that $x<x'$ in $X$ are in the same \emph{class at level
+$t$} if no $v\in V$ satisfies $-m\le v_2<-m+t$ and $x<v_1<x'$. Let $\sigma_t$ be the sum of the squares of the sizes of these classes, so $\sigma_0=\abs X^2$. If $1\le t\le m-1$ and
+$x<x'$ are in the same class at level $t+1$, then the pair of $(x,-m)$ and $(x',-m+t)$ is free. There are $\frac12(\sigma_{t+1}-\abs X)$ such pairs.
+
+Let $V'=\{v\in V:-m\le v_2\le-1\}$. Insert its elements by nondecreasing height, breaking ties arbitrarily.
+If $v$ splits a class, let $\lambda_v,\mu_v$ be the two sizes. Otherwise put $\lambda_v=\mu_v=0$.
+At every level $t>v_2+m$ all earlier cuts are present, so inserting $v$ decreases $\sigma_t$
+by $2\lambda_v\mu_v$. Other levels are unchanged. Thus for every $a>0$
+\begin{equation}\label{eq:telescope}
+  \sum_{t=1}^m\sigma_t+a\abs X^2=(m+a)\,\sigma_m+\sum_{v\in V'}2(v_2+m+a)\,\lambda_v\mu_v .
+\end{equation}
+
+\emph{Comparison with the entropy.} For $\lambda,\mu\ge0$ put $E(\lambda,\mu)=(\lambda+\mu)\ln(\lambda+\mu)-\lambda\ln\lambda-\mu\ln\mu$. We have
+\begin{equation}\label{eq:entropy}
+  E(\lambda,\mu)\le2\ln2\,\sqrt{\lambda\mu} .
+\end{equation}
+This is clear if $\lambda$ or $\mu$ is $0$. Otherwise write $\lambda=\varrho\,\mathrm e^\tau$ and $\mu=\varrho\,\mathrm e^{-\tau}$, where we may assume that $\tau\ge0$. Then $E(\lambda,\mu)=2\varrho\,\eta(\tau)$ with
+$\eta(\tau)=\cosh\tau\ln(2\cosh\tau)-\tau\sinh\tau$ and $\eta(0)=\ln2$. Since $\ln(2\cosh\tau)=\tau+\ln(1+\mathrm e^{-2\tau})\le\tau+\mathrm e^{-2\tau}$,
+\[
+  \eta'(\tau)=\sinh\tau\ln(2\cosh\tau)-\tau\cosh\tau\le\mathrm e^{-\tau}\Bigl(\frac{1-\mathrm e^{-2\tau}}2-\tau\Bigr)\le0 .
+\]
+So $\eta(\tau)\le\ln2$, which is~\eqref{eq:entropy}. Now let $b,c>0$. From~\eqref{eq:entropy}, and from $\ln\zeta\le\zeta-1$ with $\zeta=(m+a)w/b$, we get
+\begin{gather*}
+  2c\,\lambda\mu-b\,E(\lambda,\mu)+\frac{b^2(\ln2)^2}{2c}\ge2c\Bigl(\sqrt{\lambda\mu}-\frac{b\ln2}{2c}\Bigr)^2\ge0,\\
+  (m+a)\,w^2\ge b\,w\ln w+b\,w\Bigl(1+\ln\frac{m+a}b\Bigr)\qquad\text{for }w>0 .
+\end{gather*}
+We use the first inequality with $c=v_2+m+a$ for each $v\in V'$, and the second one for each class at level $m$, where $w$ is its size.
+The numbers $w\ln w$ for the classes at level $m$ and the numbers $E(\lambda_v,\mu_v)$ add up to $\abs X\ln\abs X$. So we get from~\eqref{eq:telescope}
+\begin{equation}\label{eq:rowcost}
+  \sum_{t=1}^m\sigma_t+a\abs X^2\ge b\,\abs X\Bigl(\ln\abs X+1+\ln\frac{m+a}b\Bigr)-\frac{b^2(\ln2)^2}2\sum_{v\in V'}\frac1{v_2+m+a} .
+\end{equation}
+
+\emph{All rows.} Put $a=2M/k$ and $b=4\theta M^2/k$. For $b=B M^2/k$ with $B>0$ fixed, the argument below gives coefficient
+$3B/2-B^2(\ln2)^2/4$ for $\ln k$ in the limiting lower bound for $kN(V)/M^4$.
+It is maximal at $B=4\theta$. We add~\eqref{eq:rowcost} for $m=1,\dots,M$. The constants in the
+error terms depend only on $k$. We have $\abs X=(2-h)M+O(1)$ with $h=m/M$.
+\begin{itemize}
+\item The row $-m$ provides at least $\frac12\sum_{t=2}^m(\sigma_t-\abs X)=\frac12\sum_{t=1}^m\sigma_t-O(M^2)$ free pairs.
+\item The terms $a\abs X^2$ add up to $\frac2k\int_0^1(2-h)^2\,dh\,M^4+O(M^3)=\frac{14}{3k}M^4+O(M^3)$.
+\item An element $v$ with $-M\le v_2\le-1$ is in $V'$ for the rows with $m\ge-v_2$. The corresponding fractions $1/(v_2+m+a)$ add up to at most
+$\sum_{j=0}^{M-1}\frac1{j+a}\le\frac1a+\ln(1+\frac Ma)=\ln(1+\frac k2)+O(\frac1M)$. The factor in front of them is $\frac12b^2(\ln2)^2=6\theta M^4/k^2$, since $\theta(\ln2)^2=\frac34$.
+\item Write $w_m=\abs X/M=2-h+O_k(1/M)$. The logarithms in~\eqref{eq:rowcost} combine to
+$\ln(w_m(h+2/k)/(4\theta/k))$. For fixed $k$, both $w_m$ and $h+2/k$ stay uniformly
+away from zero for large $M$. Replacing $w_m$ by $2-h$ therefore changes the sum of the first
+terms on the right, divided by $(4\theta/k)M^4$, by $O_k(1/M)$. The resulting Riemann sum tends to
+\[
+  \int_0^1(2-h)\Bigl(\ln(2-h)+1+\ln\bigl(h+\tfrac2k\bigr)-\ln\tfrac{4\theta}k\Bigr)dh\ge2\ln2-1-\frac32\ln\frac{4\theta}k .
+\]
+Here we omitted $\frac2k$ and used $\int_1^2w\ln w\,dw=2\ln2-\frac34$ and $\int_0^1(2-h)(1+\ln h)\,dh=-\frac14$.
+\end{itemize}
+Let $k_-$ be the number of $v\in V$ with $v_2\le-1$. Twice the number of free pairs with $r_2\le-1$ is therefore at least
+\[
+  \Bigl(\frac{4\theta}k\bigl(2\ln2-1-\tfrac32\ln\tfrac{4\theta}k\bigr)-\frac{14}{3k}-\frac{6\theta}{k^2}\,k_-\ln\bigl(1+\tfrac k2\bigr)\Bigr)M^4-o(M^4) .
+\]
+The map $(p,r)\mapsto(-r,-p)$ takes the pairs that are free of $V$ to the pairs that are free of $-V$. So the same bound holds for the free pairs with $p_2\ge1$, with the number $k_+$ of all $v\in V$ with $v_2\ge1$ in place of $k_-$. No
+pair is of both kinds, and $k_-+k_+\le k$. Add the two bounds and multiply by $k/2$.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:log}}\label{subsec:logproof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:log}]
+We proved~\eqref{eq:loggoal} for $k\le10^4$ in Subsection~\ref{subsec:recursion}. Let $k\ge10^4$, and let $\eps\in(0,1)$ be admissible for $k$ probes. Multiply the inequality of Lemma~\ref{lem:charts} by $k$. If $B M^4-o(M^4)$ is either
+lower bound of Lemma~\ref{lem:freepairs}, uniformity in $V$ gives
+$3B M^4-o(M^4)\le k\eps\abs H^2$. Divide by $9M^4$ and let $M\to\infty$ to obtain $k\eps\ge B/3$.
+The first bound gives $k\eps\ge\frac32\ln\frac k2-\frac53>\frac32\ln k-2.71$.
+The second one gives
+\[
+  k\eps\ge\theta\ln k+\theta\bigl(\tfrac{11}3\ln2-\tfrac43-2\ln(4\theta)\bigr)-\tfrac{14}9-\theta\ln\bigl(1+\tfrac2k\bigr)>\theta\ln k-5.4 ,
+\]
+since the first bracket is larger than $-2.456$ and $\ln(1+\frac2k)\le0.0002$.
+
+Put $J=\ln k>9.2$. If $F>0$ is a lower bound for $k\eps$ with $\theta(J-\ln F)\le F$, then
+\[
+  \theta\ln\frac1\eps=\theta\bigl(J-\ln(k\eps)\bigr)\le\theta(J-\ln F)\le F\le k\eps .
+\]
+For $9.2\le J\le50$ take $F=\frac32J-2.71$. The function $F-\theta(J-\ln F)$ is concave in $J$, so we check it at both ends. At $J=9.2$ we have $F=11.09>9$, so $\theta(J-\ln F)<1.5611(9.2-2\cdot1.0986)<11.09$.
+At $J=50$ we have $F=72.29>64$, so $\theta(J-\ln F)<1.5611(50-6\cdot0.69314)<72.29$.
+For $J\ge50$ take $F=\theta J-5.4>64$. Then $\theta\ln F>6\theta\ln2>6>5.4$, as required. This proves~\eqref{eq:loggoal} and the second statement of the theorem.
+
+For the first statement we only have to show that $0<\eps_k<1$, since $\eps_k$ is admissible. We have
+$\eps_k\le\eps_1=2/3$. If $\abs P=k+1$ and $\eps<1/(k+1)$, every singleton in $P$ is large. A weak $\eps$-net must then contain $P$, so $\eps_k\ge1/(k+1)$.
+\end{proof}
+
+\subsection{Numerical values}\label{subsec:logvalues}
+
+Let $\alpha_k$ be the solution of $k\alpha_k=\theta\ln(1/\alpha_k)$. The function $x\mapsto kx-\theta\ln(1/x)$ is increasing, so
+Theorem~\ref{thm:log} says that $\eps_k\ge\alpha_k$. Let $k\ge2$ and put $z=k\alpha_k$. Then $\log_2k=\frac{4\ln2}3z+\log_2z$. The function $(\log_2z)/z$ is largest at $z=\mathrm e$. Hence
+\[
+  \eps_k\ge\frac zk\ge\Bigl(\frac{4\ln2}3+\frac{\log_2\mathrm e}{\mathrm e}\Bigr)^{-1}\frac{\log_2k}k>0.68\,\frac{\log_2k}k .
+\]
+
+We compare $\alpha_k$ with the bound $4/(k+5)$ of Theorem~\ref{thm:large}. Put $y=(k+5)/4$. Since $k/y=4-5/y$, we have $\alpha_k>1/y$ if and only if $\theta\ln y+5/y>4$. The
+left side decreases for $y<5/\theta$ and increases for $y>5/\theta$. Its values at $k=1$, $31$ and $32$ are smaller than $3.97$, smaller than $3.99$ and larger than $4.01$. So Theorem~\ref{thm:log} gives more than
+$4/(k+5)$ exactly for $k\ge32$.
+
+\section{Ten and more probes, lower bounds}\label{sec:grid}
+
+In this section we prove Theorem~\ref{thm:large} with a certificate that also gives lower bounds for $10\le k\le21$. We return to the first grid of the previous section. The logarithm is replaced by a comparison of quadratic and linear terms
+with integer coefficients, and we use more sets that miss all probes.
+
+\subsection{Leaving out the highest probes}\label{subsec:families}
+
+Let $\eps\in(0,1)$ be admissible for $k$ probes. We keep the notation $P,Q,X,Y,A$ of Subsection~\ref{subsec:loggrid} and
+the classes $B_T(y,\xi)$ of Subsection~\ref{subsec:splits}. In particular $\abs X=\abs Y=n$ and $A=\eps(n+k)^2$. As before
+$q_1,\dots,q_g$ are the probes in the order of nondecreasing height, $g\le k$, and $T_i=\{q_1,\dots,q_i\}$.
+
+For a row $y\in Y$ let $j(y)$ be the number of probes above it, that is, of probes $(u,v)$ with $v>y$. These are the last $j(y)$
+probes in the list. Let $0\le p\le j(y)$. We leave out the $p$ highest probes and insert the other $j(y)-p$ probes above $y$ one after the other, starting with the
+lowest one. By the proof of Lemma~\ref{lem:potential} each insertion of a probe $q_i$ splits at most one class of the row, namely
+$B_{T_{i-1}}(y,u_i)$, into two parts, one of which may be empty. Let $\cC_p(y)$ be the set of nonempty classes at the end, and
+for $K\in\cC_p(y)$ let $d_p(K)$ be the number of insertions that split a class containing $K$. Then
+\begin{equation}\label{eq:kraft}
+  \abs{\cC_p(y)}\le j(y)-p+1,\qquad\sum_{K\in\cC_p(y)}\abs K=n,\qquad\sum_{K\in\cC_p(y)}2^{-d_p(K)}\le1 .
+\end{equation}
+The last sum is $1$ at the start, and each split replaces a term $2^{-d}$ by at most two terms
+$2^{-d-1}$.
+
+\begin{lemma}\label{lem:families}
+For $0\le p\le k$ we have
+\begin{equation}\label{eq:treecost}
+  \sum_{y\in Y,\ j(y)\ge p}\ \sum_{K\in\cC_p(y)}d_p(K)\abs K\le(k-p)A .
+\end{equation}
+For $x\in X$ and $0\le p\le g$ we have
+\begin{equation}\label{eq:column}
+  f_p(x)=\sum_{y\in Y,\ j(y)\ge p}\abs{B_{T_{g-p}}(y,x)}\le A .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+If $p>g$, then the sum in~\eqref{eq:treecost} is empty. Let $p\le g$. In a row with $j(y)\ge p$ the sum of $d_p(K)\abs K$ over $K\in\cC_p(y)$ is the sum of the sizes $\abs{B_{T_{i-1}}(y,u_i)}$
+over the probes $q_i$ above $y$ with $i\le g-p$. Sum over the rows and apply~\eqref{eq:secondkind} to each of these at most $k-p$ probes. This proves~\eqref{eq:treecost}.
+
+Let $x\in X$, and consider the set of all $(x',y)$ with
+\[
+  y\in Y,\qquad j(y)\ge p,\qquad x'\in B_{T_{g-p}}(y,x).
+\]
+For the probes in $T_{g-p}$ this set satisfies condition (b) of Lemma~\ref{lem:selection} with $\xi=x$. If $j(y)\ge p$, then
+the $p$ highest probes are above $y$. So the set satisfies (a) for these probes. By Lemma~\ref{lem:selection} it has at most
+$A$ elements. This proves~\eqref{eq:column}.
+\end{proof}
+
+\subsection{A linear bound}\label{subsec:rowbound}
+
+\begin{lemma}\label{lem:rowbound}
+Let $L,b$ be positive integers, and let $a,r,s$ be nonnegative integers with
+\begin{align}
+  &a\le32\,b,\label{eq:gc1}\\
+  &\max(a-bd,\,0)^2\cdot2^d\le4L\,(r+2^ds)\qquad\text{for }d=0,1,\dots,31.\label{eq:gc2}
+\end{align}
+Then
+\begin{equation}\label{eq:line}
+  Lz^2+b\,d\,z\ge a\,z-r\,2^{-d}-s\qquad\text{for all real }z\ge0\text{ and all integers }d\ge0 .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+If $a\le bd$, then $(a-bd)z\le0$ and the claim is clear. Otherwise $d<32$ by~\eqref{eq:gc1}, and~\eqref{eq:gc2} says that
+$(a-bd)^2\le4L(r2^{-d}+s)$. So the quadratic polynomial $Lz^2-(a-bd)z+(r2^{-d}+s)$ has a nonpositive discriminant.
+\end{proof}
+
+\subsection{The certificate}\label{subsec:large}
+
+We compare the sums~\eqref{eq:column} for $p$ and $p+1$. Let $n$ be divisible by $4$, and keep the notation of
+Subsection~\ref{subsec:families}. For $0\le p\le g$ put
+\[
+  D_p=\sum_{x\in X}\bigl(A-f_p(x)\bigr),\qquad\text{and put }D_p=0\text{ for }p>g .
+\]
+By~\eqref{eq:column} all terms are nonnegative, so $0\le D_p\le nA$. Let $L,b,t$ be positive integers with $t<L$. For nonnegative integers $a,r,s,e$ and
+$d=0,1,\dots,31$ put
+\[
+  S=\max\bigl(a-b(d+1),0\bigr),\qquad W=\max(2S-t,0),\qquad H=r+2^d(s+e) .
+\]
+We call $(a,r,s,e)$ \emph{valid} for $(L,b,t)$ if~\eqref{eq:gc1} and~\eqref{eq:gc2} hold and
+\begin{equation}\label{eq:valid}
+  2^dS^2\le2(L+t)H,\qquad2^dW^2\le8(L-t)H,\qquad2^d(4S^2+W^2)\le16LH\qquad\text{for }d=0,1,\dots,31 .
+\end{equation}
+
+\begin{lemma}\label{lem:transfer}
+Let $(a_i,r_i,s_i,e_i)$ be valid for $(L,b,t)$ for every $i\ge1$, and put $\gamma_0=L$ and $\gamma_i=a_i-r_i-i\,s_i-e_i$ for $i\ge1$. Then for
+$0\le p\le k$
+\[
+  n^2\sum_{y\in Y,\ j(y)\ge p}\gamma_{j(y)-p}+(L-t)\,D_p\le\bigl(L+b(k-p)\bigr)nA+t\,D_{p+1} .
+\]
+\end{lemma}
+
+\begin{proof}
+For $p>g$ the left side is $0$. For $p=g$ the rows in the sum have $j(y)=g$, and their only class is $X$. So the first term
+is $L\sum_xf_g(x)=L(nA-D_g)$, and the left side is at most $LnA$.
+
+Let $p<g$ and $(u,v)=q_{g-p}$. We define a sign $\sigma(x)$ for $x\in X$. It is $-1$ for the $n/4$ largest columns $x<u$ and for the $n/4$ smallest columns
+$x\ge u$. If one side of $u$ has fewer than $n/4$ columns, then $\sigma(x)=-1$ for every column $x$ on that side. All other signs are $+1$. Hence $\sum_x\sigma(x)\ge0$.
+
+Consider a row $y$ with $j(y)\ge p$, and put $i=j(y)-p$. For $x\in X$ let $\beta_y(x)=\abs{B_{T_{g-p}}(y,x)}$. Let $\beta'_y(x)=\abs{B_{T_{g-p-1}}(y,x)}$ if $i\ge1$, and
+$\beta'_y(x)=0$ if $i=0$. We claim that
+\begin{equation}\label{eq:rowtransfer}
+  \sum_{x\in X}\Bigl(L\beta_y(x)+t\,\sigma(x)\bigl(\beta_y(x)-\beta'_y(x)\bigr)\Bigr)+bn\sum_{K\in\cC_p(y)}d_p(K)\abs K\ge\gamma_i\,n^2 .
+\end{equation}
+To deduce the lemma, sum over the rows with $j(y)\ge p$. The numbers $\beta_y(x)$ add up to $f_p(x)$, and the numbers $\beta'_y(x)$ add up
+to $f_{p+1}(x)$. Since $\sigma(x)=\pm1$, we get from~\eqref{eq:column}
+\[
+  Lf_p(x)+t\,\sigma(x)\bigl(f_p(x)-f_{p+1}(x)\bigr)\le LA-(L-t)\bigl(A-f_p(x)\bigr)+t\bigl(A-f_{p+1}(x)\bigr) .
+\]
+The sum over $x$ is $LnA-(L-t)D_p+t\,D_{p+1}$. By~\eqref{eq:treecost} the last sums in~\eqref{eq:rowtransfer} contribute at most $bn(k-p)A$.
+
+It remains to prove~\eqref{eq:rowtransfer}. If $i=0$, then $X$ is the only class, and the left side is $Ln^2+tn\sum_x\sigma(x)\ge Ln^2$. Let $i\ge1$, and write
+$(a,r,s,e)=(a_i,r_i,s_i,e_i)$. Then $q_{g-p}$ is above the row $y$, and it is the last probe that is inserted for $\cC_p(y)$. It splits at most the class
+$J=B_{T_{g-p-1}}(y,u)$ into $J^-=\{x\in J:x<u\}$ and $J^+=\{x\in J:x\ge u\}$. All other classes in $\cC_{p+1}(y)$ remain. Let $K$ be one of them, with $\kappa=\abs K/n$
+and $d=d_{p+1}(K)=d_p(K)$. For $x\in K$ we have $\beta_y(x)=\beta'_y(x)$, and~\eqref{eq:line} gives
+\begin{equation}\label{eq:otherclass}
+  L\kappa^2+b\,d\,\kappa\ge a\,\kappa-r\,2^{-d}-s .
+\end{equation}
+
+Let $J\ne\varnothing$, put $\abs{J^-}=\lambda n$, $\abs{J^+}=\mu n$ and $z=\lambda+\mu$, and let $d$ denote $d_{p+1}(J)$. A column between $u$ and an element of $J$ is not separated from
+$u$ by a probe in $T_{g-p-1}$ above the row, so it is in $J$. Hence $J^-$ consists of the largest columns below $u$, and $J^+$ consists of the smallest columns
+$x\ge u$. With $\varphi(\lambda)=\max(-\lambda,\lambda-\tfrac12)$ this gives
+\[
+  \sum_{x\in J^-}\sigma(x)=\varphi(\lambda)\,n,\qquad\sum_{x\in J^+}\sigma(x)=\varphi(\mu)\,n .
+\]
+For $x\in J^-$ we have $\beta_y(x)-\beta'_y(x)=-\mu n$, and for $x\in J^+$ this difference is $-\lambda n$. So the columns in $J$ contribute $n^2\Psi$ to the first sum in~\eqref{eq:rowtransfer},
+where
+\[
+  \Psi=L(\lambda^2+\mu^2)-t\bigl(\varphi(\lambda)\mu+\varphi(\mu)\lambda\bigr) .
+\]
+The nonempty sets among $J^-,J^+$ have $d_p=d+1$. We show that
+\begin{equation}\label{eq:splitclass}
+  \Psi+b(d+1)z\ge a\,z-r\,2^{-d}-s-e .
+\end{equation}
+Put $h=r2^{-d}+s+e$. If $d\ge32$, put $S=W=0$. By~\eqref{eq:gc1} and~\eqref{eq:valid} we have $a-b(d+1)\le S$ and
+\[
+  S^2\le2(L+t)h,\qquad W^2\le8(L-t)h,\qquad4S^2+W^2\le16Lh
+\]
+for every $d\ge0$. So it suffices to show that $\Psi-Sz+h\ge0$. By symmetry there are three cases.
+\begin{itemize}
+\item If $\lambda,\mu\le\frac14$, then $\Psi=L(\lambda^2+\mu^2)+2t\lambda\mu\ge\frac12(L+t)z^2$, and $\frac12(L+t)z^2-Sz+h$ has a nonpositive discriminant.
+\item If $\lambda,\mu\ge\frac14$, then $\Psi=L(\lambda^2+\mu^2)-2t\lambda\mu+\frac12tz\ge\frac12(L-t)z^2+\frac12tz$. Also $S-\frac12t\le\frac12W$, and
+$\frac12(L-t)z^2-\frac12Wz+h$ has a nonpositive discriminant.
+\item If $\lambda\le\frac14\le\mu$, then $\Psi=L(\lambda^2+\mu^2)+\frac12t\lambda$, and
+\[
+  \Psi-Sz+h\ge L\lambda^2-\tfrac12W\lambda+L\mu^2-S\mu+h\ge-\frac{W^2}{16L}-\frac{S^2}{4L}+h\ge0 .
+\]
+\end{itemize}
+
+By~\eqref{eq:kraft} for $p+1$, the family $\cC_{p+1}(y)$ has at most $i$ classes, their sizes add up to $n$, and the numbers $2^{-d_{p+1}(K)}$ add up to at most $1$. We add~\eqref{eq:otherclass}
+for all classes other than $J$ and~\eqref{eq:splitclass} for $J$ if $J\ne\varnothing$. The right-hand sides add up to at least $a-r-i\,s-e=\gamma_i$. This proves~\eqref{eq:rowtransfer}.
+\end{proof}
+
+We use Lemma~\ref{lem:transfer} twice, both times with $L=10^6$. Table~\ref{tab:large} lists the integers. The first choice is $b=55000$, $t=300000$, with
+rates $\gamma_i$ and the weights
+\[
+  w_0=1000000,\qquad w_1=368330,\qquad w_2=0,\qquad w_3=20286,\qquad w_p=0\ \text{ for }4\le p\le24 .
+\]
+The second choice is $b'=60000$, $t'=450000$, with rates $\gamma'_i$ and weights $w'_0,\dots,w'_{24}$. For larger $i$ the last quadruple is repeated. It has $s=e=0$, so the
+rates are constant from there on. These are also the smallest rates, $282257$ and $300923$.
+
+\begin{table}[!t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{@{}r@{\quad}rrrrr@{\qquad}rrrrr@{}}
+\toprule
+ & \multicolumn{5}{c}{$b=55000$,\enspace$t=300000$} & \multicolumn{5}{c}{$b'=60000$,\enspace$t'=450000$}\\
+\cmidrule(r{1.6em}){2-6}\cmidrule{7-11}
+$i$ & $a_i$ & $r_i$ & $s_i$ & $e_i$ & $\gamma_i$ & $a'_i$ & $r'_i$ & $s'_i$ & $e'_i$ & $\gamma'_i$\\
+\midrule
+$1$ & $905000$ & $96748$ & $133820$ & $119433$ & $554999$ & $835000$ & $90108$ & $105280$ & $79613$ & $559999$\\
+$2$ & $719259$ & $76491$ & $73677$ & $38735$ & $456679$ & $705757$ & $85256$ & $64464$ & $11223$ & $480350$\\
+$3$ & $673485$ & $81768$ & $58937$ & $22301$ & $392605$ & $705757$ & $86439$ & $64169$ & $10927$ & $415884$\\
+$4$ & $569322$ & $88642$ & $30584$ & $10131$ & $348213$ & $595591$ & $104801$ & $30347$ & $3010$ & $366392$\\
+$5$ & $506250$ & $81125$ & $18973$ & $5536$ & $324724$ & $529487$ & $91077$ & $19151$ & $198$ & $342457$\\
+$6$ & $462471$ & $71494$ & $13186$ & $2975$ & $308886$ & $493333$ & $82400$ & $14245$ & $0$ & $325463$\\
+$7$ & $430306$ & $64603$ & $9522$ & $1400$ & $297649$ & $457143$ & $73714$ & $9988$ & $0$ & $313513$\\
+$8$ & $415000$ & $96971$ & $3504$ & $0$ & $289997$ & $430000$ & $67200$ & $7225$ & $0$ & $305000$\\
+$9$ & $399444$ & $91056$ & $2360$ & $0$ & $287148$ & $415556$ & $98667$ & $1539$ & $0$ & $303038$\\
+$10$ & $387000$ & $85580$ & $1624$ & $0$ & $285180$ & $404000$ & $93120$ & $904$ & $0$ & $301840$\\
+$11$ & $376818$ & $81100$ & $1080$ & $0$ & $283838$ & $394545$ & $88582$ & $435$ & $0$ & $301178$\\
+$12$ & $368333$ & $77367$ & $666$ & $0$ & $282974$ & $386667$ & $84800$ & $78$ & $0$ & $300931$\\
+$13$ & $361154$ & $74208$ & $344$ & $0$ & $282474$ & $384853$ & $83930$ & $0$ & $0$ & $300923$\\
+$14$ & $355000$ & $71500$ & $88$ & $0$ & $282268$ &  &  &  &  & \\
+$15$ & $352782$ & $70525$ & $0$ & $0$ & $282257$ &  &  &  &  & \\
+\bottomrule
+\end{tabular}
+
+\medskip
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}l@{\qquad}rrrrrrrrr@{}}
+\toprule
+$w'_p,\ 0\le p\le8$ & $0$ & $76671$ & $295963$ & $216333$ & $200722$ & $170257$ & $147120$ & $128298$ & $112470$\\
+$w'_p,\ 9\le p\le17$ & $96275$ & $82858$ & $71276$ & $61294$ & $52558$ & $44914$ & $38268$ & $32666$ & $27925$\\
+$w'_p,\ 18\le p\le24$ & $23882$ & $20425$ & $17467$ & $14935$ & $12770$ & $10917$ & $64364$ &  & \\
+\bottomrule
+\end{tabular}
+\caption{The integer certificate for Theorem~\ref{thm:large}, with $L=1000000$ and $\gamma_0=\gamma'_0=1000000$. In the left half the row $i=15$ holds for all $i\ge15$, and in the right half the row
+$i=13$ holds for all $i\ge13$.}
+\label{tab:large}
+\end{table}
+
+\begin{proof}[Proof of Theorem~\ref{thm:large}]
+The $28$ quadruples in Table~\ref{tab:large} are valid. With $G=10^{12}$ the weights satisfy
+\begin{align}
+  \sum_{p=0}^{\min(j,24)}\bigl(w_p\,\gamma_{j-p}+w'_p\,\gamma'_{j-p}\bigr)&\ge G&&\text{for every integer }j\ge0,\label{eq:cover}\\
+  t\,w_p+t'w'_p&\le(L-t)\,w_{p+1}+(L-t')\,w'_{p+1}&&\text{for }0\le p\le23.\label{eq:carry}
+\end{align}
+For $j\ge24$ the sum in~\eqref{eq:cover} is at least $282257\sum_pw_p+300923\sum_pw'_p\ge G$. The remaining conditions are finitely many inequalities between integers, checked by
+the kernel of Lean and by the program \texttt{check\_certificates.py}.
+
+Let $k\ge1$, let $\eps\in(0,1)$ be admissible for $k$ probes, and put $p_*=\min(k,24)$. For $0\le p\le p_*$ multiply the inequality in Lemma~\ref{lem:transfer} for the first choice by $w_p$ and the one
+for the second choice by $w'_p$, and add all of them. Every row has $j(y)\le k$. So by~\eqref{eq:cover} the rates contribute at least $n^2\cdot nG$ to the left side. By~\eqref{eq:carry} the terms
+with $D_{p+1}$ on the right side for $p<p_*$ are at most the terms with $D_{p+1}$ on the left side. The term with $D_{p_*+1}$ remains on the right side. If $k\le23$, then
+$p_*+1>k\ge g$ and $D_{p_*+1}=0$. If $k\ge24$, then $D_{p_*+1}\le nA$. Therefore $n^3G\le W_k\,nA$, where
+\[
+  W_k=\sum_{p=0}^{p_*}\Bigl(w_p\bigl(L+b(k-p)\bigr)+w'_p\bigl(L+b'(k-p)\bigr)\Bigr)+
+  \begin{cases}0,&k\le23,\\t\,w_{24}+t'w'_{24},&k\ge24.\end{cases}
+\]
+With $A=\eps(n+k)^2$ and $n\to\infty$ through the multiples of $4$ we get $G\le W_k\,\eps$, and hence $\eps_k\ge G/W_k$ for every $k\ge1$. For $10\le k\le21$ the table rounds $W_k/10^{12}$ to the nearest four decimal places
+and truncates $G/W_k$ to four places. Every truncation is strictly below the exact ratio, so $\eps_k$ is larger than the number in the last row.
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lcccccccccccc@{}}
+$k$ & $10$ & $11$ & $12$ & $13$ & $14$ & $15$ & $16$ & $17$ & $18$ & $19$ & $20$ & $21$\\
+\midrule
+$W_k/10^{12}$ & $4.1311$ & $4.3703$ & $4.6039$ & $4.8324$ & $5.0564$ & $5.2765$ & $5.4932$ & $5.7072$ & $5.9188$ & $6.1284$ & $6.3362$ & $6.5426$\\
+$G/W_k$ & $.2420$ & $.2288$ & $.2172$ & $.2069$ & $.1977$ & $.1895$ & $.1820$ & $.1752$ & $.1689$ & $.1631$ & $.1578$ & $.1528$
+\end{tabular}
+\end{center}
+For larger $k$ the integers above give
+\begin{gather*}
+  W_{22}=6{,}747{,}704{,}800{,}000,\qquad W_{23}=6{,}951{,}716{,}500{,}000,\\
+  W_k=20000\,(9880578\,k+124805829)\quad\text{for }k\ge24 .
+\end{gather*}
+So $4W_{22}<27\,G$ and $4W_{23}<28\,G$, and for $k\ge24$
+\[
+  \frac{(k+5)\,G-4W_k}{80000}=12500000\,(k+5)-(9880578\,k+124805829)=2619422\,k-62305829>0 .
+\]
+Hence $\eps_k\ge G/W_k>4/(k+5)$ for every $k\ge22$.
+\end{proof}
+
+\section{A larger order for very large \texorpdfstring{$k$}{k}}\label{sec:grow}
+
+In this section we prove Theorem~\ref{thm:grow}.
+
+By Keller~\cite[Theorem~1.1]{Keller}, for every sufficiently large $r$
+some nonempty finite planar set $P$ requires at least
+$c_*r(\ln r)^2/\sqrt{\ln\ln r}$ probes to meet all convex sets containing
+at least $\abs P/r$ sites. The absolute constant $c_*>0$ is unspecified.
+Take $r=Ck\sqrt{\ln\ln k}/(\ln k)^2$ with $C>1/c_*$. Since
+$\ln r\sim\ln k$, the required number exceeds $k$ for large $k$.
+For $\eps<1/r$ a weak $\eps$-net must meet all these sets, so
+$\eps_k\ge1/r$. This gives a larger order than Theorem~\ref{thm:grow},
+whose constant is explicit and which holds for every $k\ge3$.
+Our bound follows from Theorem~\ref{thm:log} for $3\le k\le10^{256}$
+and is stronger for $k\ge10^{257}$ (Subsection~\ref{subsec:growproof}).
+
+Following Bhore, Browne and Zheng~\cite[Section~2.1]{BBZ},
+Keller~\cite[Sections~1.1--3]{Keller} maps selected grid lines to
+parabolas. Keller uses sparse binary digits to obtain more speeds
+for each pair of coordinates. We use equally spaced points and two
+ways of marking them to obtain an explicit constant.
+
+\subsection{Chains and parabolas}\label{subsec:parabolas}
+
+We select lines in an integer box and map $q$ equally spaced points
+on each line to $q$ distinct sites on a parabola. We arrange
+that $\eps\abs P\le q/2$. Thus every weak $\eps$-net for $P$ must
+meet the hull of each subset of more than $q/2$ of these sites.
+For each probe we mark enough points on each line to meet every
+subset whose image has the probe in its convex hull.
+
+Fix integers $N\ge1$, $m\ge2$, $q\ge7$, put $G=2^Nq$, and let $b\ge4^Nq$ be an integer. Put $D=Nm(m-1)$ and
+\[
+  \mathcal G=\{0,\dots,b-1\}\times\{0,\dots,G-1\}^m\times\{0,\dots,q-1\}\subset\RR^{m+2} .
+\]
+The coordinates of $g\in\RR^{m+2}$ are $g_0,\dots,g_{m+1}$, and $e_0,\dots,e_{m+1}$ are the unit vectors. Number the pairs $\{u,w\}$ with $1\le u<w\le m$ from
+$1$ to $m(m-1)/2$. Write $j(u,w)$ for the number of $\{u,w\}$. A \emph{type} $(s,j,\sigma)$ consists of a \emph{speed} $s\in\{0,\dots,N-1\}$, the number $j$ of a pair $\{u,w\}$ and a sign $\sigma\in\{1,-1\}$. There are $D$ types.
+A \emph{chain} $\kappa$ of this type is given by an $a\in\mathcal G$ with $a_{m+1}=0$ such that the $q$ points
+\[
+  a+4^st\,v_\kappa\quad(t=0,\dots,q-1),\qquad v_\kappa=e_0+2^{-s}(e_u+\sigma e_w)+4^{-s}e_{m+1},
+\]
+belong to $\mathcal G$. In one step, the coordinates $0$, $u$, $w$ and $m+1$ change by $4^s$, $2^s$, $\sigma2^s$ and $1$. Different chains of the same type are on different
+lines, since the last coordinate of $v_\kappa$ is not $0$.
+
+For $c\in\RR^{m+2}$ with $c_0=0$ and for $0<\delta\le1$ put
+\[
+  \Phi(g)=\bigl(g_0,\,Y(g)\bigr),\qquad Y(g)=c\cdot g+\sum_{1\le u<w\le m}\delta^{j(u,w)}g_ug_w\qquad\text{for }g\in\RR^{m+2} .
+\]
+We use the quadratic term of~\cite[Section~2]{Keller} and take $g_0$
+as the first planar coordinate. The set of sites is $P=\Phi(\mathcal G)$, with at most $b\,q\,G^m$ elements.
+
+Let $\kappa$ be a chain of type $(s,j,\sigma)$. If $i\ne j$, then at most one of the two factors of the product with number $i$ changes in the direction $v_\kappa$. Hence for every $g\in\RR^{m+2}$ there is a number $\beta$ such that
+\begin{equation}\label{eq:parabola}
+  Y(g+\eta v_\kappa)=Y(g)+\beta\,\eta+\sigma\,\delta^j4^{-s}\eta^2\qquad\text{for all }\eta\in\RR .
+\end{equation}
+So $\Phi$ maps the chain to points on a parabola. Their first coordinates $a_0+4^st$ are distinct. Let $\omega_\kappa=\sigma\,4^s\delta^j$ be the coefficient of $t^2$ for $\eta=4^st$.
+
+Let $z=(x,y)\in\RR^2$. The point on the line of $\kappa$ with coordinate $g_0=x$ is $A_\kappa+x\,v_\kappa$, where $A_\kappa=a-a_0v_\kappa$. Put
+\[
+  \tau=4^{-s}(x-a_0),\qquad h_\kappa=y-Y(A_\kappa+x\,v_\kappa),\qquad \nu=h_\kappa/\omega_\kappa .
+\]
+So $\tau$ is the parameter $t$ of this point, and $h_\kappa$ is the height of $z$ above its image. We call the chain \emph{active} at $z$ if $0\le\tau\le q$ and
+$0\le\nu\le\tau(q-\tau)$. Then the number $r_\kappa=2\sqrt\nu/q$ is in $[0,1]$. An active chain is \emph{near} if $\nu<1/4$, and it is \emph{far} otherwise. For $0\le r\le1$ put
+\[
+  \psi(r)=\min\bigl\{r,\tfrac12(1-r^2)\bigr\}\le\tfrac5{12} .
+\]
+The inequality is clear for $r\le\frac5{12}$, and for larger $r$ we have $\frac12(1-r^2)\le\frac{119}{288}<\frac5{12}$.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\textwidth]{fig_marks.pdf}
+\caption{Two marking rules on the same parabola after an affine change
+of coordinates, with a different probe $z$ in each panel. Every subset
+of the plotted sites whose hull contains $z$ includes a dark site.
+(a)~The dashed line through $z$ is parallel to the tangent at $\tau$.
+Mark sites on or below it. (b)~The dashed line joins $z$ to the first
+site. Mark sites on or above it.}
+\label{fig:marks}
+\end{figure}
+
+\begin{lemma}\label{lem:marks}
+Let $\kappa$ be a chain, let $z\in\RR^2$, and let $\mathcal T$ be the family of all sets $T\subseteq\{0,\dots,q-1\}$ such that $z$ is in the convex hull of the points $\Phi(a+4^st\,v_\kappa)$ with $t\in T$.
+If $\mathcal T\ne\varnothing$, then $\kappa$ is active at $z$. If $\kappa$ is active at $z$, then some set of at most $1+q\,\psi(r_\kappa)$ parameters meets every $T\in\mathcal T$. If $\kappa$ is near, one parameter is enough.
+\end{lemma}
+
+\begin{proof}
+Let $T\in\mathcal T$, and write $z=\sum_{t\in T}\lambda_t\Phi(a+4^st\,v_\kappa)$ with $\lambda_t\ge0$ and $\sum\lambda_t=1$. The first coordinates give $\tau=\sum\lambda_tt$. By~\eqref{eq:parabola} with $g=a$ and $\eta=4^st$ we have
+\[
+  \nu=\sum_t\lambda_tt^2-\tau^2=\sum_t\lambda_t(t-\tau)^2 .
+\]
+Keller compares heights with means of squares in the same way~\cite[proof of Lemma~2.3]{Keller}. Since $t^2\le qt$, we get $0\le\nu\le\tau(q-\tau)$. So $\kappa$ is active.
+
+If $\mathcal T$ is empty for an active chain (as when $\tau=q$), mark nothing. Otherwise we give two choices
+of marks, each meeting every $T\in\mathcal T$ (Figure~\ref{fig:marks}). First, some $t\in T$ satisfies $(t-\tau)^2\le\nu$. So we can take all $t$ with $\abs{t-\tau}\le\sqrt\nu$. There are at most $1+2\sqrt\nu=1+q\,r_\kappa$ of them, and at most one if $\nu<1/4$.
+
+Second, let $\alpha\le\beta$ be real numbers with $(\tau-\alpha)(\beta-\tau)=\nu$. Then
+\[
+  \sum_t\lambda_t(t-\alpha)(t-\beta)=\nu-(\tau-\alpha)(\beta-\tau)=0 ,
+\]
+so some $t\in T$ satisfies $t\le\alpha$ or $t\ge\beta$. If $\tau\ge q/2$, take $\alpha=0$ and $\beta=\tau+\nu/\tau\le q$. The set consists of $0$ and all $t$ with $\beta\le t<q$, at most $1+q-\beta$ parameters. Since
+$\nu\le\tau(q-\tau)\le q\tau/2$, we have
+\[
+  \beta-\frac q2-\frac{2\nu}q=\Bigl(\tau-\frac q2\Bigr)\Bigl(1-\frac{2\nu}{q\tau}\Bigr)\ge0 .
+\]
+So there are at most $1+\frac q2-\frac{2\nu}q=1+\frac q2(1-r_\kappa^2)$ parameters. If $\tau<q/2$, take $\beta=q$ and $\alpha=\tau-\nu/(q-\tau)\ge0$. No parameter is at least $q$, so the set consists of all $t$ with $0\le t\le\alpha$, at most $1+\alpha$
+parameters. The same computation with $q-\tau$ in place of $\tau$ shows that $\alpha\le\frac q2-\frac{2\nu}q$.
+\end{proof}
+
+\subsection{The cost of one probe}\label{subsec:probecost}
+
+If $\delta$ is small, then $\Phi$ is almost linear, and the image of the line of each active chain passes close to the probe. We choose $c$ such that
+three of these images can meet at $\delta=0$ only if the three lines in $\RR^{m+2}$ have a common point. This adapts the argument of~\cite[Lemma~2.2]{Keller}.
+
+\begin{lemma}\label{lem:generic}
+For every $\lambda>0$ there are $c$ with $c_0=0$ and $\norm{c-e_{m+1}}_2\le\lambda$ and $\delta_0>0$ such that the numbers $c\cdot v_\kappa$ for chains of different types are different and the following holds for all $0<\delta\le\delta_0$ and all $z\in\RR^2$.
+Any two different chains that are active at $z$ have different types, and if at least three chains are active at $z$, then their lines have a common point in $\RR^{m+2}$.
+\end{lemma}
+
+\begin{proof}
+\emph{Directions.} The vectors $v_\kappa$ of different types are different points of the paraboloid $g_0=1$, $g_{m+1}=\frac12(g_1^2+\dots+g_m^2)$. This is the graph of a strictly convex function, so no line contains three of them.
+
+\emph{Choice of $c$.} We choose $c$ outside the zero sets of the following finitely many nonzero polynomials in $c_1,\dots,c_{m+1}$. This is possible with $\norm{c-e_{m+1}}_2\le\lambda$, since the zero set of a nonzero polynomial contains no ball. All differences of vectors below have the
+coordinate $g_0=0$, so $c_0$ plays no role.
+\begin{enumerate}
+\item[(i)] $c\cdot(A_\kappa-A_{\kappa'})$ for different chains $\kappa,\kappa'$ of the same type. If $A_\kappa=A_{\kappa'}$, then $a-a'$ is a multiple of $v_\kappa$ with last coordinate $0$, and we get $a=a'$.
+\item[(ii)] $c\cdot(v_\kappa-v_{\kappa'})$ for chains of different types.
+\item[(iii)] For chains $\kappa_1,\kappa_2,\kappa_3$ of three different types the polynomial
+\[
+  \Gamma(c)=\bigl(c\cdot(A_{\kappa_1}-A_{\kappa_2})\bigr)\bigl(c\cdot(v_{\kappa_1}-v_{\kappa_3})\bigr)-\bigl(c\cdot(A_{\kappa_1}-A_{\kappa_3})\bigr)\bigl(c\cdot(v_{\kappa_1}-v_{\kappa_2})\bigr),
+\]
+if it is not identically zero.
+\end{enumerate}
+Suppose that $\Gamma$ is identically zero. The vectors $v_{\kappa_1}-v_{\kappa_2}$ and $v_{\kappa_1}-v_{\kappa_3}$ are not parallel, so the linear forms $c\cdot(v_{\kappa_1}-v_{\kappa_i})$ for $i=2,3$ have no common
+factor. Hence the form for $i=2$ divides $c\cdot(A_{\kappa_1}-A_{\kappa_2})$. So there is a real $\varrho$ with
+$A_{\kappa_1}-A_{\kappa_i}=-\varrho(v_{\kappa_1}-v_{\kappa_i})$ for $i=2$, and then $\Gamma=0$ gives the same for $i=3$. Therefore $A_{\kappa_i}+\varrho\,v_{\kappa_i}$ is the same point for $i=1,2,3$, and the three lines have a common point.
+
+\emph{Choice of $\delta_0$.} In this proof $C$ denotes positive constants that do not depend on $\delta$ or $z$. Let $\kappa$ be active at $z=(x,y)$. Then $0\le\tau\le q$, so the point $A_\kappa+x\,v_\kappa=a+4^s\tau v_\kappa$ is in a bounded set, and
+$\abs{h_\kappa}\le\abs{\omega_\kappa}q^2/4\le C\delta$. Hence
+\begin{equation}\label{eq:nearline}
+  \abs{y-c\cdot(A_\kappa+x\,v_\kappa)}\le C\delta .
+\end{equation}
+For two active chains of the same type we subtract these estimates and get $\abs{c\cdot(A_\kappa-A_{\kappa'})}\le C\delta$. By~(i) this is false if $\delta$ is small. For three active chains we get
+$\abs{c\cdot(A_{\kappa_1}-A_{\kappa_i})+x\,c\cdot(v_{\kappa_1}-v_{\kappa_i})}\le C\delta$ for $i=2,3$. Eliminating $x$ gives $\abs{\Gamma(c)}\le C\delta$, which is false for small $\delta$ unless $\Gamma$ is identically zero. So the three lines have a common point. If
+there are more active chains, then the first two lines meet in only one point, and every other line contains it. There are finitely many chains, so one $\delta_0$ is small enough for all of them.
+\end{proof}
+
+The common point of the lines of the active chains lets us compare signed heights
+using an affine function of the limiting slopes $c\cdot v_\kappa$. For a fixed pair of coordinates,
+$\abs{\omega_\kappa}=4^s\delta^j$. When at least four chains are far,
+we bound the corresponding values of $r_\kappa$ by a geometric progression after treating
+at most two of the chains separately.
+
+\begin{lemma}\label{lem:load}
+We can choose $c$ and $\delta$ such that for every $z\in\RR^2$ at most $D$ chains are active at $z$, and the sum of $\psi(r_\kappa)$ over the chains $\kappa$ that are far at $z$ is at most $13/8$.
+\end{lemma}
+
+\begin{proof}
+Put $\varrho=1/(4q^2)$, so $\varrho\le1/196$. Choose $c$ and $\delta_0$ as in Lemma~\ref{lem:generic} for $\lambda=\varrho/(4\cdot16^N)$. In the rest of the proof $C$ denotes positive constants that may depend on $c$, but not on $\delta$ or $z$. We
+take $\delta\le\delta_0$ so small that finitely many conditions of the form $C\delta\le C'$ hold.
+
+Active chains have different types, so there are at most $D$ of them. Fix $z=(x,y)$. If at most three chains are far at $z$, then the sum is at most $3\cdot\frac5{12}<\frac{13}8$. So suppose that at least four chains are far.
+
+\emph{Heights.} Let $O$ be the common point of the lines of the active chains. It is the intersection of two of finitely many lines, so $\norm O_2\le C$. Put $\xi=x-O_0$, so $\abs\xi\le C$. For an active chain $\kappa$ of type $(s,j,\sigma)$ the point on its line with $g_0=x$ is $O+\xi v_\kappa$. Put $f_\kappa=c\cdot v_\kappa$. By~\eqref{eq:parabola} with $g=O$ we have
+\begin{equation}\label{eq:heights}
+  h_\kappa=y-Y(O)-\xi\,(f_\kappa+\beta_\kappa)-\sigma\,\delta^j4^{-s}\xi^2,\qquad\abs{\beta_\kappa}\le C\delta,\qquad\abs{h_\kappa}\le C\delta^j .
+\end{equation}
+
+\emph{Two pairs of coordinates.} List the pair numbers $j$ of the far chains with multiplicity, and let $I$ be the second largest of them. So at least two far chains have $j\ge I$, and at most one has $j>I$. Subtract~\eqref{eq:heights} for two far chains with $j\ge I$. Write $f_1,f_2$ for their values of $f_\kappa$. Since $\abs\xi\le C$, we get
+$\abs{f_1-f_2}\abs\xi\le C\delta^I+C\delta\abs\xi$.
+The finitely many nonzero slope differences are bounded away from zero
+in absolute value. For small $\delta$ we may absorb the last term, so
+$\abs\xi\le C\delta^I$. Substitution gives $\abs{y-Y(O)}\le C\delta^I$.
+Thus every active chain has $\abs{h_\kappa}\le C\delta^I$.
+If $j<I$, then $\nu\le C\delta^{I-j}<1/4$ for small $\delta$. Hence all far chains
+have $j=I$, except for at most one, which has $j>I$. We call it \emph{exceptional}. For the far chains put
+\[
+  H_\kappa=\frac{4\,h_\kappa}{q^2\,\delta^I} .
+\]
+If $\kappa$ is not exceptional, then $H_\kappa=\sigma\,4^sr_\kappa^2$. Since $r_\kappa\ge1/q$, this gives $4\varrho\le\abs{H_\kappa}\le4^s$. For the exceptional chain we have $\abs{H_\kappa}\le4^s\delta\le\varrho$. Put $A=4(y-Y(O))/(q^2\delta^I)$ and $B=4\xi/(q^2\delta^I)$.
+In~\eqref{eq:heights} the terms involving $\xi\beta_\kappa$ and
+$\delta^j\xi^2$ are both bounded in absolute value by $C\delta^{I+1}$.
+Hence $\abs{H_\kappa-(A-Bf_\kappa)}\le C\delta$ for every far chain.
+
+\emph{One chain for each speed.} At most two far chains with the same speed are not exceptional, since their types differ only in the sign. At least three far chains are not exceptional, so at least two speeds occur. Since $\norm{v_\kappa}_2=1+4^{-s}\le2$, we have
+$\abs{f_\kappa-4^{-s}}\le\norm{c-e_{m+1}}_2\norm{v_\kappa}_2
+\le2\lambda$. The numbers $4^{-s}$ of
+different speeds differ by at least $12\cdot4^{-N}$, so the numbers $f_\kappa$ of two far chains with different speeds differ by at least $8\cdot4^{-N}$. The corresponding numbers $H_\kappa$ differ by at most $2\cdot4^{N-1}$. So for small $\delta$ we get $8\cdot4^{-N}\abs B\le4^N$, and
+$\abs B\le16^N$. Hence we may replace $f_\kappa$ by $4^{-s}$. The error is at most $2\lambda\cdot16^N=\varrho/2$, and for small $\delta$ we have
+\begin{equation}\label{eq:affine}
+  \abs{H_\kappa-(A-B\,4^{-s})}\le\varrho\qquad\text{for every far chain }\kappa\text{ of speed }s .
+\end{equation}
+So for two far chains of the same speed the numbers $H_\kappa$ differ by at most $2\varrho$. If neither of them is exceptional, then these numbers have opposite signs and differ by at least $8\varrho$. If one of them is exceptional, then they differ by at least $3\varrho$. Both are
+impossible. So the far chains have different speeds $s_1<s_2<\dots<s_n$, where $n\ge4$. We write $H_i$ and $r_i$ for the numbers $H_\kappa$ and $r_\kappa$ of the chain with speed $s_i$.
+
+\emph{Comparison of heights.} Put $u_i=4^{-s_i}$ and $L(u)=A-Bu$. For $2\le e,i\le n$ put
+$\mu=(u_e-u_i)/(u_1-u_e)$. Since $0<u_e,u_i\le u_1/4$,
+we have $\abs\mu\le1/3$. Now
+$L(u_i)=(1+\mu)L(u_e)-\mu L(u_1)$. By~\eqref{eq:affine},
+replacing these three values by the corresponding heights gives
+an error of at most $(1+\abs{1+\mu}+\abs\mu)\varrho\le8\varrho/3$.
+Hence
+\begin{equation}\label{eq:transfer}
+  \abs{H_i}\le\tfrac43\abs{H_e}+\tfrac13\abs{H_1}+3\varrho\qquad\text{for }e,i\in\{2,\dots,n\} .
+\end{equation}
+
+\emph{Case 1: none of the chains $2,\dots,n$ is exceptional.} In all cases $\abs{H_1}\le4^{s_1}$. We use~\eqref{eq:transfer} with $e=2$ and $i\ge3$, where $\abs{H_2}=4^{s_2}r_2^2$ and $\abs{H_i}=4^{s_i}r_i^2$. Since $s_1\le s_2-1$ and $s_i\ge s_2+i-2$, division by $4^{s_i}$ gives
+\[
+  r_i^2\le4^{-(i-2)}\gamma\qquad\text{with}\qquad\gamma=\tfrac43r_2^2+\tfrac1{12}+3\varrho .
+\]
+So $\sum_{i\ge3}r_i\le\sqrt\gamma$. From $(\sqrt\gamma-\frac43)^2\ge0$ we get $\sqrt\gamma\le\frac38\gamma+\frac23$. Therefore the sum of the numbers $\psi(r_i)$ is at most
+\[
+  \tfrac5{12}+\tfrac12(1-r_2^2)+\tfrac38\gamma+\tfrac23=\tfrac5{12}+\tfrac12+\tfrac1{32}+\tfrac23+\tfrac98\varrho=\tfrac{155}{96}+\tfrac98\varrho<\tfrac{13}8 .
+\]
+
+\emph{Case 2: the chain $e\ge2$ is exceptional.} Then $\abs{H_e}\le\varrho$, and~\eqref{eq:transfer} gives $4^{s_i}r_i^2\le4^{s_1}(\frac13+5\varrho)$ for all $i\ge2$ with $i\ne e$. Since $s_i\ge s_1+i-1$ and $\frac13+5\varrho<\frac9{25}$, we get $r_i\le\frac35\cdot2^{-(i-1)}$, and these numbers add up to at most
+$\frac35$. So the sum of the numbers $\psi(r_i)$ is at most $2\cdot\frac5{12}+\frac35<\frac{13}8$.
+\end{proof}
+
+\subsection{Counting marks}\label{subsec:growcount}
+
+\begin{proposition}\label{prop:box}
+Let $\eps>0$ be admissible for $k$ probes, and let $N$, $m$, $q$, $G$, $b$ and $D$ be as in Subsection~\ref{subsec:parabolas}. If $2\,\eps\,b\,G^m\le1$, then
+\[
+  k\,\Bigl(D+\frac{13}8\,q\Bigr)\ge\frac q2\Bigl(N-\frac95\Bigr)m(m-1)\,b\,G^m .
+\]
+\end{proposition}
+
+\begin{proof}
+Choose $c$ and $\delta$ as in Lemma~\ref{lem:load}, and let $Q$ be a weak $\eps$-net for $P$ with at most $k$ elements. For each $z\in Q$ mark parameters on each active chain as in
+Lemma~\ref{lem:marks}. Count each pair $(\kappa,t)$ only once, even if
+several probes mark it. The hull of the images of the unmarked points
+of a chain misses $Q$, since a probe in that hull would be active and
+would mark one of those parameters. Thus the hull contains at most
+$\eps\abs P\le\eps bqG^m\le q/2$ sites. The $q$ images on the chain
+are distinct, so at least $q/2$ of its parameters are marked.
+A single probe marks at most one parameter on each near chain and
+at most $1+q\,\psi(r_\kappa)$ on each far chain. By Lemma~\ref{lem:load}
+this is at most $D+13q/8$ marks per probe. Thus the number of marked
+pairs is at most $k(D+13q/8)$ and at least $q/2$ times the number of chains.
+
+It remains to count the chains. For a chain of type $(s,j(u,w),\sigma)$ there are $b-4^s(q-1)\ge b\,(1-4^{s-N})$ possible values of $a_0$, at least $G\,(1-2^{s-N})$ values for each of $a_u$ and $a_w$, and $G$ values for each of the other $m-2$ coordinates. With $i=N-s$ the number of
+chains of this type is at least $b\,G^m$ times
+\[
+  (1-4^{-i})(1-2^{-i})^2=1-\bigl(2\cdot2^{-i}-2\cdot8^{-i}+16^{-i}\bigr) .
+\]
+The sum of the brackets over all $i\ge1$ is $2-\frac27+\frac1{15}=\frac{187}{105}<\frac95$. So for each of the $m(m-1)$ choices of the pair and the sign, the chains of all speeds are at least $(N-\frac95)\,b\,G^m$.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:grow}}\label{subsec:growproof}
+
+Let $k\ge3$. Put $J=\ln k$, $\ell=\ln J$, $F(J)=J^2/(60\,\ell)$ and $t=k\,\eps_k$. We have to show that $t\ge F(J)$. As in Section~\ref{sec:log} let $\theta=3/(4(\ln2)^2)$. Then Theorem~\ref{thm:log} says that $t\ge\theta(J-\ln t)$.
+
+The rational estimates in the proof of Lemma~\ref{lem:renewal} give
+\begin{gather*}
+  0.69314<\ln2<0.69315,\qquad\ln3>1.098,\qquad\ln1.098>0.093,\qquad2.3025<\ln10<2.3026,\\
+  6.38<\ln590<6.3802,\qquad\ln591<6.382,\qquad\ln909.5<6.813,\qquad\ln912>6.815 .
+\end{gather*}
+In particular $1.5610<\theta<1.5611$.
+
+\begin{proof}[Proof for $k\le\mathrm e^{590}$]
+Suppose that $t<F(J)$. Then $\theta(J-\ln F(J))<\theta(J-\ln t)\le t<F(J)$. We show that this is false for $1.098\le J\le590$. Since $k\ge3$, this covers all cases.
+
+The function $J/\ln J$ decreases for $1<J\le\mathrm e$ and increases for $J\ge\mathrm e$. So for $1.098\le J\le10$ the quotient $F(J)/J=J/(60\,\ell)$ is at most the larger of its values at $1.098$ and $10$, and both are less than $\frac15$. Hence $\ln F(J)<F(J)<J/5$, and
+$\theta(J-\ln F(J))>\frac45\theta J>J/5>F(J)$.
+
+We have $F'(J)=J(2\ell-1)/(60\,\ell^2)$ and $F''(J)=(2\ell^2-3\ell+2)/(60\,\ell^3)$. So $F$ is convex, and it increases for $J\ge10$. For $10\le J\le590$ we get $F(J)\le F(590)<909.5$ and $\ln F(J)<6.813$. The function
+$\theta(J-6.813)-F(J)$ is concave, so it suffices that it is positive at both ends. At $J=10$ we have $\theta\cdot3.187>2$ and $F(10)<1$. At $J=590$ we have $\theta\cdot583.187>910$ and $F(590)<909.5$.
+\end{proof}
+
+\begin{proof}[Proof for $k\ge\mathrm e^{590}$]
+We choose $N$ of the order $\ell$, $q$ of the order $J^2$, and $m$ as large as the condition $G^{m+2}\le k$ permits. Then $m$ is of the order $J/\ell$, and the number $D$ of types is of the order $J^2/\ell$. Suppose that $t<F(J)$. Put
+\[
+  N=\lceil3\ell\rceil,\quad q=\Bigl\lceil\frac{J^2}6\Bigr\rceil,\quad G=2^Nq,\quad m=\Bigl\lfloor\frac J{\ln G}\Bigr\rfloor-2,\quad b=\Bigl\lfloor\frac1{2\,\eps_kG^m}\Bigr\rfloor,\quad M=m(m-1) .
+\]
+
+\emph{The size of $m$.} We have $\ln G\le\ln(\frac{J^2}6+1)+(3\ell+1)\ln2\le(2+3\ln2)\,\ell-\ln3+\frac6{J^2}<4.08\,(\ell-\frac14)$. The function $J/(\ln J-\frac14)$ increases for $J\ge590$. So $\zeta=J/\ln G$ satisfies
+\[
+  \zeta>\frac{590}{4.08\,(6.3802-\frac14)}>23.5 ,\qquad M>(\zeta-3)(\zeta-4)\ge\Bigl(1-\frac3{23.5}\Bigr)\Bigl(1-\frac4{23.5}\Bigr)\zeta^2>0.72\,\zeta^2 .
+\]
+In particular $m\ge21$. The quotient $\ell(\ell-1)/(\ell-\frac14)^2$ increases for $\ell\ge1$, and it is larger than $0.91$ at $\ell=6.38$. Hence
+\begin{equation}\label{eq:typecount}
+  3\,\ell(\ell-1)\,M>\frac{3\cdot0.72\cdot0.91}{4.08^2}\,J^2>0.118\,J^2 .
+\end{equation}
+
+\emph{The box fits.} We have $\eps_k=t/k<F(J)/k$ and $2F(J)=J^2/(30\,\ell)\le q$. By the choice of $m$ we have $G^{m+2}\le\mathrm e^J=k$. So
+\[
+  2\,\eps_k\cdot4^Nq\cdot G^m<\frac{q^2\,4^NG^m}k=\frac{G^{m+2}}k\le1 .
+\]
+Hence $b\ge4^Nq$, and Proposition~\ref{prop:box} applies with $\eps=\eps_k$. Moreover $b+1>1/(2\,\eps_kG^m)$ and $2\,\eps_kG^m\le1/b$, so $2\,\eps_k\,b\,G^m>1-1/b$.
+
+\emph{Conclusion.} We multiply the inequality of Proposition~\ref{prop:box} by $4\eps_k/q$ and use $D=NM$ and $t<F(J)$. This gives
+\[
+  \frac{4F(J)}q\,NM+\frac{13}2\,F(J)>\Bigl(1-\frac1b\Bigr)\Bigl(N-\frac95\Bigr)M .
+\]
+Here $4F(J)/q\le2/(5\,\ell)$. Since $N\ge3\ell$ and $N/b\le1/q<10^{-4}$, we get
+\[
+  \frac{13}2\,F(J)>\Bigl(N\Bigl(1-\frac2{5\,\ell}\Bigr)-\frac95-\frac Nb\Bigr)M\ge\bigl(3(\ell-1)-10^{-4}\bigr)M>0.999\cdot3(\ell-1)\,M .
+\]
+Multiplying by $\ell$ and using~\eqref{eq:typecount} gives $\frac{13}{120}J^2>0.117\,J^2$, which is false.
+\end{proof}
+
+\emph{Comparison with Theorem~\ref{thm:log}.} As in Subsection~\ref{subsec:logvalues}, let $\alpha_k$ solve
+$k\alpha_k=\theta\ln(1/\alpha_k)$. Since $x\mapsto kx-\theta\ln(1/x)$
+is strictly increasing for $x>0$, our bound $F(J)/k$ exceeds $\alpha_k$
+exactly when $d(J)=\theta(J-\ln F(J))-F(J)<0$.
+We proved $d(J)>0$ for $\ln3\le J\le590$. For $J\ge590$ we have
+$F'(J)\ge F'(590)>2>\theta$, so $d$ decreases strictly.
+Also $F(591)>912$ and $\theta(591-6.815)<912$, so $d(591)<0$.
+Thus $d$ has a unique zero $J_0$ on $[\ln3,\infty)$, with
+$590<J_0<591$. Theorem~\ref{thm:grow} gives the stronger bound
+exactly when $\ln k>J_0$. Since
+$256\ln10<590<591<257\ln10$, this gives the two ranges stated at the
+beginning of this section.
+
+\section{The fourth power of the logarithm}\label{sec:quart}
+
+In this section we prove Theorem~\ref{thm:quart}.
+
+Both bounds grow faster than Keller's lower bound of order
+$(\ln k)^2/\sqrt{\ln\ln k}$ for $k\,\eps_k$~\cite[Theorem~1.1]{Keller},
+the strongest previous planar order known to us (see Section~\ref{sec:grow}).
+In~(b) we can take $c=1/(4614\cdot128^4)$. With this choice, (b) improves
+on Theorem~\ref{thm:grow} once $\ln k$ passes a threshold between $2090928$
+and $2090929$. For~(a) the threshold lies between $3726478$ and $3726479$
+(Subsection~\ref{subsec:quartcompare}).
+
+\paragraph{The idea.}
+In Section~\ref{sec:grow} each of the $\binom m2$ pairs of coordinates
+supports several types, distinguished by speed and sign. Here one step
+changes one coordinate in each of six blocks of size $m$, as well as the
+time. Four indices specify the six positions, giving $m^4$ directions
+per scale. In both constructions $\ln k$ is of order $m\ln m$ for our
+choices of parameters. Thus, up to powers of $\ln\ln k$, the square of
+$\ln k$ becomes a fourth power.
+
+To keep the cost of a probe to $O(q)$ marks on chains of $q$ sites, we
+separate the quadratic coefficients of the heights above the tangents.
+The weight $B$ of a quadratic term distinguishes only the first two indices.
+We perturb both planar coordinates, using quadratic coefficients
+$\delta B$ and $\delta\lambda B$ along a chain. Subtracting a tangent
+of slope $s$ leaves the coefficient $\delta B(\lambda-s)$. We arrange
+that $\lambda-s$ is close to a small positive number determined by the
+last two indices and the scale. The same integer code of the four indices
+occurs in $\lambda$ and as an exponent in the height scale.
+
+Order the chains whose image hulls contain the probe by increasing
+height scale, first by code and then by the scale index $n$. If there are at
+least three, the first two constrain the position of the probe.
+Every chain with code larger than that of the second needs at most
+one mark. This suffices for~(a), with one scale per code. In~(b) the
+number of scales per code is of order $\ln m$. On later chains with the
+same code as the second, the number of marks beyond the first has a
+geometrically decreasing upper bound.
+
+\paragraph{Sources.}
+We adapt Keller's map from a high-dimensional grid to the plane, with
+several speeds per pair, and the comparison of heights above tangents
+at a common point~\cite[Section~2, especially Lemmas~2.2 and~2.3]{Keller}.
+The use of parabolas follows the quadratic lift of Bhore, Browne and
+Zheng~\cite[Section~2.1]{BBZ}. We modify Keller's construction by changing
+six coordinates besides the time, perturbing both planar coordinates
+and using the same code for slopes and height scales.
+
+\subsection{Directions with four indices}\label{subsec:fourindices}
+
+Fix integers $m,N,b\ge1$. Put
+\[
+  q=m^4N,\qquad\Lambda=4^{N-1}m^4,\qquad R=4^{N+2}q^2\Lambda .
+\]
+A point $g\in\RR^{6m+2}$ has a coordinate $g_*$, a \emph{time} $g_0$ and six
+blocks of coordinates $g_{\beta,x}$ with $1\le\beta\le6$ and $0\le x<m$. Let
+$\mathcal G$ be the set of all integer points with
+\[
+  0\le g_*<b,\qquad0\le g_0<q,\qquad0\le g_{\beta,x}<2q\Lambda .
+\]
+It has $bZ$ elements, where $Z=q\,(2q\Lambda)^{6m}$.
+
+A \emph{type} $\alpha=(i,j,u,w,n)$ consists of four indices
+$i,j,u,w\in\{0,\dots,m-1\}$ and a \emph{scale} $n\in\{0,\dots,N-1\}$. So there
+are $q$ types. The \emph{code} of $\alpha$ and the number $\lambda_\alpha$ are
+\[
+  e_\alpha=m^3i+m^2j+mu+w,\qquad\lambda_\alpha=4^{N-1}e_\alpha+4^{N-1-n} .
+\]
+For $m\ge2$ the code has base-$m$ digits $i,j,u,w$, allowing leading zeros.
+For $m=1$ there is just the quadruple $(0,0,0,0)$ with code zero.
+Put $M=4^{N-1}$. For each code $0\le e<m^4$ the $N$ values of $\lambda_\alpha$
+are distinct integers in $(Me,M(e+1)]$. These intervals are disjoint
+and $Mm^4=\Lambda$.
+
+The vector $v_\alpha\in\RR^{6m+2}$ has time $1$, the entries
+\[
+\begin{array}{c|cccccc}
+  (\beta,x)&(1,i)&(2,j)&(3,u)&(4,w)&(5,j)&(6,w)\\\hline
+  \text{entry}&1&1&4^n&1&\lambda_\alpha&\lambda_\alpha
+\end{array}
+\]
+and zeros elsewhere (Figure~\ref{fig:quart}(a)). A \emph{chain} of type
+$\alpha$ is given by a point $a\in\mathcal G$ with time $0$ such that all
+points $a+tv_\alpha$ with $t=0,\dots,q-1$ belong to $\mathcal G$.
+Its line is $a+\RR v_\alpha$. Different chains of the same type are
+on different lines, since each line meets the time-zero hyperplane only at $a$.
+In a block coordinate with step $d>0$ there are
+$2q\Lambda-(q-1)d\ge q\Lambda$ possible starting values, since
+$d\le\Lambda$. There are six such coordinates. Thus, over all $q$ types,
+\begin{equation}\label{eq:quartcount}
+  \text{the number of chains is at least }\;q\,b\,\frac{(2q\Lambda)^{6m}}{64}=\frac{bZ}{64} .
+\end{equation}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\textwidth]{fig_quart.pdf}
+\caption{(a)~A direction for $m=5$ and $(i,j,u,w)=(1,3,0,2)$. Each row
+below the time entry is one block. Empty cells are zeros, and the
+coordinate $g_*$ is omitted.
+(b)~The strips of Lemma~\ref{lem:quartcost}, drawn schematically with
+slopes and widths changed for clarity. The first two strips intersect
+in the dark parallelogram. Only its part on or above the third tangent
+through $\Phi(O)$ can contain the probe $z$.}
+\label{fig:quart}
+\end{figure}
+
+In the following sums $i,j,u,w$ range from $0$ to $m-1$.
+Put $B_{ij}=R^{m^2(mi+j+1)+m}$ and
+\[
+  \chi(g)=\sum_wR^{m^2+m-w}g_{4,w},\qquad
+  \gamma(g)=\sum_wR^{m^2+m-w}g_{6,w}-\sum_uR^{mu}g_{3,u} .
+\]
+For $c\in\RR^{6m+2}$ and $\delta>0$ let $\Phi=(X,Y)$ with
+\[
+  X(g)=\chi(g)+\delta\sum_{i,j}B_{ij}\,g_{1,i}\,g_{2,j},\qquad
+  Y(g)=c\cdot g+\delta\sum_{i,j}B_{ij}\,g_{1,i}\,g_{5,j} .
+\]
+Write $F_1,F_2$ for the two quadratic sums without the factor $\delta$.
+The set of sites is $P=\Phi(\mathcal G)$. We also write $\gamma$ for the
+coefficient vector of the linear form $\gamma$. We take $c$ close
+to $\gamma$ and then $\delta$ sufficiently small.
+
+For a type $\alpha=(i,j,u,w,n)$ put
+\[
+  U_\alpha=\chi(v_\alpha)=R^{m^2+m-w},\qquad B_\alpha=B_{ij},\qquad
+  \theta_\alpha=\frac{4^nR^{mu}}{U_\alpha},\qquad T_\alpha=4^nR^{e_\alpha} .
+\]
+Then $\gamma\cdot v_\alpha=U_\alpha(\lambda_\alpha-\theta_\alpha)$. In each of
+the two quadratic sums only the product with the indices $i,j$ has two factors
+that change in the direction $v_\alpha$. For each $g\in\RR^{6m+2}$ let
+$f,f'$ be the directional derivatives of $F_1,F_2$ at $g$ along
+$v_\alpha$, so both are independent
+of $\delta$. Expanding gives
+\begin{equation}\label{eq:quartparabola}
+  \Phi(g+\eta v_\alpha)=\Phi(g)+\eta\,\bigl(U_\alpha+\delta f,\;c\cdot v_\alpha+\delta f'\bigr)
+  +\delta\eta^2B_\alpha\,(1,\lambda_\alpha)\qquad\text{for all }\eta\in\RR .
+\end{equation}
+For $c=\gamma$ the slope $s$ at $\eta=0$ tends to
+$\lambda_\alpha-\theta_\alpha$ as $\delta\to0$. Thus the coefficient
+of $\eta^2$ in $Y-sX$, divided by $\delta$, tends to
+$B_\alpha\theta_\alpha$. Our choice of exponents gives
+\begin{equation}\label{eq:quartscale}
+  B_\alpha\theta_\alpha=4^nR^{m^2(mi+j+1)+m+mu-(m^2+m-w)}=4^nR^{e_\alpha}=T_\alpha .
+\end{equation}
+Since $mu+w\le m^2-1$, we also have $\theta_\alpha\le4^{N-1}R^{-m-1}<\frac18$.
+
+\subsection{The cost of one probe}\label{subsec:quartcost}
+
+In this section a chain with starting point $a$ and type $\alpha$ is called
+\emph{active} at $z\in\RR^2$ if $z$ is in the convex hull of its $q$ images
+$\Phi(a+tv_\alpha)$ with $t\in\{0,\dots,q-1\}$.
+
+\begin{lemma}\label{lem:quartpoint}
+There are $c\in\RR^{6m+2}$ and $\delta>0$ such that the following holds for all $z\in\RR^2$.
+\begin{enumerate}
+\item[(i)] The $q$ images of each chain are different.
+\item[(ii)] Different chains that are active at $z$ have different types.
+\item[(iii)] If at least three chains are active at $z$, then their lines have
+a common point $O$. Its time $r$ satisfies $-1\le r\le q$. For each active
+chain, with type $\alpha$, take $f,f'$ from~\eqref{eq:quartparabola} for $g=O$. Then
+\[
+  U_\alpha+\delta f>0\qquad\text{and}\qquad
+  s=\frac{c\cdot v_\alpha+\delta f'}{U_\alpha+\delta f}\quad\text{satisfies}\quad
+  \abs{s-(\lambda_\alpha-\theta_\alpha)}\le\frac{\theta_\alpha}{50} .
+\]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We follow the proof of Lemma~\ref{lem:generic}. There the first planar
+coordinate was a coordinate of the grid. Here its main part is $\chi$, and we
+normalize the directions accordingly. Put $V_\alpha=v_\alpha/U_\alpha$, so
+$\chi(V_\alpha)=1$. For a chain $\kappa$ with starting point $a$ and type
+$\alpha$ put $A_\kappa=a-\chi(a)V_\alpha$. Every point $g$ on its line
+satisfies $g=A_\kappa+\chi(g)V_\alpha$.
+
+\emph{Directions.} The vectors $V_\alpha$ are distinct and no three are
+collinear. If two types differ in at least one of $i,j,u,w$, their
+vectors $V,V'$ have their nonzero entries at different positions in one
+of the first four blocks. In that block $(1-\varrho)V+\varrho V'$ has
+two nonzero entries unless $\varrho=0$ or $1$. It therefore suffices
+to consider a fixed quadruple, with common $U=U_\alpha$ and code $e$.
+The affine map
+\[
+  V\longmapsto (U V_{3,u},\,U V_{5,j}-Me)
+\]
+sends the normalized directions to the distinct points
+$(4^n,4^{N-1-n})$ on the strictly convex graph $y=M/x$ for $x>0$.
+
+\emph{Choice of $c$.} We choose $c$ outside the zero sets of finitely many
+nonzero polynomials and so close to $\gamma$ that
+$\abs{c\cdot v_\alpha-\gamma\cdot v_\alpha}\le U_\alpha\theta_\alpha/100$ for all types.
+These finitely many inequalities hold on a neighborhood of $\gamma$, since
+every $\theta_\alpha$ is positive. The polynomials are those of
+Lemma~\ref{lem:generic}, with $A_\kappa,V_\alpha$ as defined above and
+all entries of $c$ free.
+\begin{enumerate}
+\item[(1)] $c\cdot(A_\kappa-A_{\kappa'})$ for different chains of the same
+type $\alpha$. If $A_\kappa=A_{\kappa'}$, then the difference of the starting
+points is a multiple of $v_\alpha$ with time $0$, so it is $0$.
+\item[(2)] $c\cdot(V_\alpha-V_{\alpha'})$ for different types.
+\item[(3)] For three chains of distinct types, write $A_i,V_i$ for their
+vectors. Put $a_i=c\cdot(A_1-A_i)$ and $b_i=c\cdot(V_1-V_i)$ for $i=2,3$.
+Avoid the zeros of $\Gamma(c)=a_2b_3-a_3b_2$ if it is not identically zero.
+If it vanishes identically, then $b_2,b_3$ are independent linear forms by noncollinearity, so
+$b_2$ divides $a_2$ and $a_i=-\rho b_i$ for $i=2,3$ with the same real
+$\rho$. Thus $A_i+\rho V_i$ is the same point for all three lines.
+\end{enumerate}
+
+\emph{Common point.} Fix $c$. In this proof $C$ denotes positive constants
+independent of $\delta$ and $z$. At each point $g$ of a chain $\kappa$
+of type $\alpha$ we have
+\[
+  Y(g)-c\cdot(A_\kappa+X(g)V_\alpha)
+   =\delta\bigl(F_2(g)-F_1(g)c\cdot V_\alpha\bigr).
+\]
+The grid and the set of types are finite, so the absolute value is at
+most $C\delta$. The left side is affine in $\Phi(g)$. Thus, if $\kappa$
+is active at $z=(x,y)$, then
+$\abs{y-c\cdot(A_\kappa+xV_\alpha)}\le C\delta$,
+as in~\eqref{eq:nearline}. For two different active chains of the same
+type, subtraction bounds the absolute value in~(1) by $C\delta$.
+For three active chains of distinct types, subtraction gives
+$\abs{a_i+xb_i}\le C\delta$ for $i=2,3$, so eliminating $x$ gives
+$\abs{\Gamma(c)}\le C\delta$. Since the lists are finite, for small
+$\delta$ the first case is impossible and the second requires
+$\Gamma$ to vanish identically. Thus~(ii) holds, and if at least three
+chains are active, all their lines contain the unique intersection $O$
+of the first two. The point $O$ is one of finitely many
+points that do not depend on $c$ or~$\delta$.
+
+\emph{Time.} We have $A_\kappa+xV_\alpha=O+(x-\chi(O))V_\alpha$. Subtracting the
+estimates for two active chains gives
+$\abs{x-\chi(O)}\,\abs{c\cdot(V_\alpha-V_{\alpha'})}\le C\delta$. By~(2) this
+gives $\abs{x-\chi(O)}\le C\delta$. The point of $\kappa$ with time $t$ is
+$O+(t-r)v_\alpha$, and the first coordinate of its image differs from
+$\chi(O)+(t-r)U_\alpha$ by at most $C\delta$. Since $x$ is between the smallest
+and the largest of these first coordinates,
+\[
+  -rU_\alpha-C\delta\le x-\chi(O)\le(q-1-r)U_\alpha+C\delta .
+\]
+Here $U_\alpha\ge1$. So $-C\delta\le r\le q-1+C\delta$, and $-1\le r\le q$ for
+small $\delta$.
+
+\emph{Slopes.} For $\delta\to0$ the number $U_\alpha+\delta f$ tends to
+$U_\alpha>0$ and $s$ tends to $c\cdot v_\alpha/U_\alpha$. By the choice of $c$ this limit
+differs from $\lambda_\alpha-\theta_\alpha$ by at most $\theta_\alpha/100$.
+There are finitely many points $O$ and types, so the last claim holds for small
+$\delta$. So does~(i), since the first coordinates of the images of a chain
+tend to the different numbers $\chi(a)+tU_\alpha$.
+\end{proof}
+
+\begin{lemma}\label{lem:quartcost}
+Choose $c$ and $\delta$ as in Lemma~\ref{lem:quartpoint}. For every $z\in\RR^2$
+we can mark at most $3q\,(2-2^{1-N})$ parameters in total on the chains that
+are active at $z$ such that the following holds. If $z$ is in the convex hull of
+the points $\Phi(a+tv_\alpha)$ with $t\in S$ for a chain and a set
+$S\subseteq\{0,\dots,q-1\}$, then $S$ contains a marked parameter of this chain.
+\end{lemma}
+
+\begin{proof}
+If at most two chains are active, we mark all their parameters, at most
+$2q\le3q(2-2^{1-N})$ in total. Suppose at least three
+chains are active and take $O,r$ from Lemma~\ref{lem:quartpoint}.
+We use the rescaled coordinates
+\[
+  x^\circ=\frac{x-X(O)}\delta,\qquad y^\circ=\frac{y-Y(O)}\delta\qquad\text{for }z=(x,y).
+\]
+
+\emph{Heights.} For an active chain $\kappa$ of type $\alpha$ let $s_\kappa$
+be the slope in Lemma~\ref{lem:quartpoint}, and put
+\[
+  K_\kappa=B_\alpha(\lambda_\alpha-s_\kappa),\qquad\Delta_\kappa=y^\circ-s_\kappa x^\circ .
+\]
+Thus $\Delta_\kappa$ is the rescaled height of $z$ above the tangent
+at $\Phi(O)$ (Figure~\ref{fig:quart}(b)). We have
+$\abs{K_\kappa-T_\alpha}\le T_\alpha/50$ by~\eqref{eq:quartscale}. The point
+$\Phi(O+\eta v_\alpha)$ has the rescaled height $K_\kappa\eta^2$
+by~\eqref{eq:quartparabola}, since the terms with $\eta$ cancel. Let
+$z=\sum_{t\in S}\mu_t\Phi(a+tv_\alpha)$ be a convex combination. The points of
+the chain are $O+(t-r)v_\alpha$, so
+$\Delta_\kappa=K_\kappa\sum_{t\in S}\mu_t(t-r)^2$. Since $-1\le r\le q$, we have
+$\abs{t-r}\le q$, and
+\begin{equation}\label{eq:quartheight}
+  0\le\Delta_\kappa\le\tfrac{51}{50}\,q^2\,T_\alpha .
+\end{equation}
+For every such representation some $t\in S$ satisfies
+$K_\kappa(t-r)^2\le\Delta_\kappa$. As in Lemma~\ref{lem:marks}, mark all
+$t\in\{0,\dots,q-1\}$ with $(t-r)^2\le\Delta_\kappa/K_\kappa$.
+There are at most $q$ such parameters, at most
+$1+2\sqrt{\Delta_\kappa/K_\kappa}$, and at most one if
+$\Delta_\kappa<K_\kappa/4$.
+
+\emph{Order.} The active chains have different types. We order them as
+$\kappa_1,\kappa_2,\dots$ by increasing code, and by increasing $n$ if the
+codes are equal. For the quantities of $\kappa_l$ we write
+$e_l,n_l,\lambda_l,T_l,s_l,K_l,\Delta_l$. Since $R>4^{N-1}$, we have $T_1<T_2<\cdots$.
+Since $\theta_\alpha<\frac18$, we have $\abs{s_l-\lambda_l}<\frac14$. The numbers $\lambda_l$ are different integers, so
+$\abs{s_1-s_2}\ge\frac12$. By~\eqref{eq:quartheight} both $\Delta_1$ and
+$\Delta_2$ are between $0$ and $\frac{51}{50}q^2T_2$. Hence
+$\abs{s_1-s_2}\,\abs{x^\circ}=\abs{\Delta_2-\Delta_1}\le\frac{51}{50}q^2T_2$. For $l\ge3$
+we get
+\begin{equation}\label{eq:quarttransfer}
+  \Delta_l=\Delta_2+(s_2-s_l)\,x^\circ\le\frac{51}{50}\,q^2\,T_2\,\Bigl(1+\frac{\abs{s_2-s_l}}{\abs{s_1-s_2}}\Bigr) .
+\end{equation}
+
+\emph{A larger code.} Let $l\ge3$ and $e_l>e_2$. Then
+$\abs{s_2-s_l}\le(\Lambda-1)+\frac12\le\Lambda$ and
+$T_2\le4^{N-1}R^{e_2}\le4^{N-1}T_l/R$. The last factor in~\eqref{eq:quarttransfer} is at most $1+2\Lambda\le3\Lambda$. By the
+definition of $R$ we get
+\[
+  \Delta_l\le\frac{51}{50}\cdot\frac{3\cdot4^{N-1}q^2\Lambda}R\,T_l=\frac{153}{3200}\,T_l<\frac{49}{200}\,T_l\le\frac{K_l}4 .
+\]
+So $\kappa_l$ has at most one mark.
+
+\emph{The same code.} Let $l\ge3$ and $e_l=e_2$. Then $d=n_l-n_2$ is positive.
+Put $\zeta=4^{N-1-n_2}$. We have $0\le\lambda_2-\lambda_l\le\zeta-1$. We also have
+$\abs{\lambda_1-\lambda_2}\ge\zeta$. Indeed, if $e_1=e_2$, then $n_1<n_2$ and
+$\lambda_1-\lambda_2\ge4\zeta-\zeta$. If $e_1<e_2$, then
+$\lambda_2-\lambda_1\ge4^{N-1}+\zeta-4^{N-1-n_1}\ge\zeta$. Therefore
+$\abs{s_2-s_l}\le\zeta-\frac12\le\abs{s_1-s_2}$, and the last factor
+in~\eqref{eq:quarttransfer} is at most $2$. With $T_l=4^dT_2$ and $K_l\ge\frac{49}{50}T_l$ we get
+\[
+  \frac{\Delta_l}{K_l}\le\frac{102}{49}\cdot\frac{q^2}{4^d}<\Bigl(\frac{3q}{2\cdot2^d}\Bigr)^2 .
+\]
+So $\kappa_l$ has at most $1+3q\,2^{-d}$ marks.
+
+\emph{Sum.} The chains $\kappa_l$ with $l\ge3$ and $e_l=e_2$ have different
+numbers $d\in\{1,\dots,N-1\}$. At most $q$ chains are active, since there are
+$q$ types. The first two have at most $q$ marks each. So the number of marks is
+at most
+\[
+  2q+(q-2)+3q\sum_{d=1}^{N-1}2^{-d}<3q+3q\,(1-2^{1-N})=3q\,(2-2^{1-N}) . \qedhere
+\]
+\end{proof}
+
+\subsection{Counting marks}\label{subsec:quartcount}
+
+\begin{proposition}\label{prop:quart}
+Let $m,N\ge1$ be integers, and put $q=m^4N$, $\Lambda=4^{N-1}m^4$ and
+$Z=q\,(2q\Lambda)^{6m}$. If $Z\le k$, then $k\,\eps_k>q/1538$. If moreover $N=1$,
+then $k\,\eps_k>q/770$.
+\end{proposition}
+
+\begin{proof}
+Put $\tau=3\,(2-2^{1-N})$. This is $3$ for $N=1$ and always less
+than $6$. Let $b=\lfloor128\,\tau k/Z\rfloor+1$. Then
+\[
+  128\,\tau k<bZ\le128\,\tau k+Z\le(128\,\tau+1)\,k .
+\]
+Take $\mathcal G$ and $P$ with this $b$ and with $c,\delta$ as in
+Lemma~\ref{lem:quartpoint}. So $\abs P\le bZ$. Suppose that
+$2\,\eps_k\,bZ\le q$. Let $Q$ be a weak $\eps_k$-net for $P$ with at most $k$
+probes, and mark parameters for each probe as in Lemma~\ref{lem:quartcost}.
+
+As in Proposition~\ref{prop:box}, count each marked pair $(\kappa,t)$
+only once, even if several probes mark it. The hull of the unmarked
+images on a chain misses $Q$ by Lemma~\ref{lem:quartcost}. Thus it
+contains at most $\eps_k\abs P\le q/2$ sites. The $q$ images on that
+chain are distinct, even if different chains share sites. Hence
+at least $q/2$ of its parameters are marked. By~\eqref{eq:quartcount} and
+Lemma~\ref{lem:quartcost},
+\[
+  \frac{bZ}{64}\cdot\frac q2\le k\cdot\tau q .
+\]
+So $bZ\le128\,\tau k$, a contradiction. Hence
+$q<2\,\eps_k\,bZ\le(256\,\tau+2)\,k\,\eps_k$. The claims follow, since
+$256\cdot3+2=770$ and $256\cdot6+2=1538$.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:quart}}\label{subsec:quartproof}
+
+Let $k\ge3$, and put $J=\ln k$ and $\ell=\ln J$ as in
+Subsection~\ref{subsec:growproof}. The rational estimates in the proof of
+Lemma~\ref{lem:renewal} give
+\[
+  \ln3>1.098,\qquad\ln1.098>0.093,\qquad\ln4<1.3863,\qquad\ln1792<7.4914,\qquad\mathrm e<2.7183 .
+\]
+The last bound follows from $\ln 2.7183>1$.
+Since $J>1.098$ and $\ell>0.093$, we have $J/\ell<30$ for
+$J\le\mathrm e$. For $J\ge\mathrm e$ the quotient $J/\ell$ increases with~$J$.
+
+The proof of Theorem~\ref{thm:log} gives $k\,\eps_k\ge k/(k+1)\ge\frac34$.
+
+\emph{Parameters.} Suppose that $J>640\,\ell$. Then $J>\mathrm e$ and $\ell>1$. Put
+$m=\lfloor J/(64\,\ell)\rfloor$. So $m\ge10$ and
+\[
+  \frac J{128\,\ell}\le m\le\frac J{64\,\ell}<\frac J{64} .
+\]
+Let $N\ge1$ be an integer with $4^{N-1}\le m$. Then $N\le4^{N-1}\le m$. So
+$q\le m^5$ and $\Lambda\le m^5$, and since $2m^{10}\le J^{10}$ we have
+\[
+  Z\le m^5\,(2m^{10})^{6m}\le J^{5+60m}\le J^{64m}=\mathrm e^{64m\ell}\le\mathrm e^J=k .
+\]
+Hence Proposition~\ref{prop:quart} applies with these $m$ and $N$.
+
+\begin{proof}[Proof of~(a)]
+If $J\le640\,\ell$, then the right side of~(a) is at most
+$5^4/896<\frac34\le k\,\eps_k$. If $J>640\,\ell$, then Proposition~\ref{prop:quart} with
+$N=1$ gives
+\[
+  k\,\eps_k>\frac{m^4}{770}\ge\frac1{770\cdot128^4}\Bigl(\frac J\ell\Bigr)^4 . \qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of~(b)]
+We prove that
+\begin{equation}\label{eq:quartbetter}
+  k\,\eps_k\ge\frac1{4614\cdot128^4}\cdot\frac{(\ln k)^4}{(\ln\ln k)^3}\qquad\text{for every }k\ge3 .
+\end{equation}
+
+First let $\ell<14$. Since $30<\mathrm e^{14}/14<10^5$, we have $J/\ell<10^5$. So
+$60\,(J/\ell)^2<6\cdot10^{11}<4614\cdot128^4$, and Theorem~\ref{thm:grow} gives
+\[
+  k\,\eps_k\ge\frac{J^2}{60\,\ell}\ge\frac{J^4}{4614\cdot128^4\,\ell^3} .
+\]
+
+Now let $\ell\ge14$. Then $J/\ell\ge\mathrm e^{14}/14>2^{14}/14>640$. Choose $N$ with
+$4^{N-1}\le m<4^N$. Since $m\ge J/(128\,\ell)$, we have
+\[
+  N>\frac{\ln m}{\ln4}>\frac{\ell-\ln(128\,\ell)}{1.3863} .
+\]
+The right side is at least $\ell/3$, since
+$\bigl(1-\frac{1.3863}3\bigr)\ell-\ln(128\,\ell)$ increases for
+$\ell\ge14$ and is larger than $7.53-7.4914>0$ at $\ell=14$. So $N>\ell/3$, and Proposition~\ref{prop:quart} gives
+\[
+  k\,\eps_k>\frac{m^4N}{1538}>\frac1{1538}\Bigl(\frac J{128\,\ell}\Bigr)^4\frac\ell3=\frac{J^4}{4614\cdot128^4\,\ell^3} . \qedhere
+\]
+\end{proof}
+
+\subsection{Comparison of the bounds}\label{subsec:quartcompare}
+
+\emph{Comparison with Theorem~\ref{thm:grow}.}
+Put $A=896\cdot128^4$ and $D=4614\cdot128^4$. The ratios of the bounds
+in~(a) and~\eqref{eq:quartbetter}, respectively, to the bound in
+Theorem~\ref{thm:grow} are
+\[
+   \frac{60J^2}{A\ell^3}\qquad\text{and}\qquad\frac{60J^2}{D\ell^2}.
+\]
+For $\ell\le3/2$ both are at most $60\mathrm e^3/(A\cdot0.093^3)<1$.
+For $\ell\ge3/2$ both increase strictly to infinity, since
+$J^2/\ell^p=\mathrm e^{2\ell}/\ell^p$ for $p=2,3$.
+Thus the two bounds improve on Theorem~\ref{thm:grow} exactly for
+$J>J_1$ and $J>J_2$, respectively, where $J_1,J_2$ are the unique
+values of $J\ge\ln3$ making the corresponding ratios equal to~$1$.
+
+For each row of the table
+\[
+\begin{array}{ccrrr}
+ C & p & a & L & U\\\hline
+ A & 3 & 3726478 & 15.1309741 & 15.1309744\\
+ D & 2 & 2090928 & 14.5531185 & 14.5531191
+\end{array}
+\]
+the rational estimates in the proof of Lemma~\ref{lem:renewal} give
+$L<\ln a<\ln(a+1)<U$. Clearing denominators gives
+$60a^2<CL^p$ and $60(a+1)^2>CU^p$. Hence
+\[
+   3726478<J_1<3726479,\qquad 2090928<J_2<2090929 .
+\]
+Using $2.30258509<\ln10<2.30258510$ from the same estimates gives
+$1618388.8<J_1/\ln10<1618389.3$ and $908078.4<J_2/\ln10<908079$.
+
+\emph{Parts~(a) and~(b).} With the constant in~\eqref{eq:quartbetter}, part~(b) is stronger than~(a) exactly when
+$\ell>4614/896=5.149\dots$. For $\ell\le4614/896$ we have
+$J/\ell<30$ if $J\le\mathrm e$ and $J/\ell\le\mathrm e^6<640$ otherwise.
+Thus in this range part~(a) gives less than the trivial bound
+$k\,\eps_k\ge\frac34$.
+
+\section{An upper bound for every number of probes}\label{sec:manyupper}
+
+In this section we prove Theorem~\ref{thm:manyupper}.
+
+\begin{corollary}\label{cor:netsize}
+Let $0<\eps\le1/2$ and $r=1/\eps$. Every finite set in the plane has a weak $\eps$-net of at most
+$1530\,r^{3/2}(\ln r)^{5/2}$ points.
+\end{corollary}
+
+Rubin~\cite[Theorem~1.1]{Rubin} proved that $O(r^{3/2+\gamma})$ points suffice for every fixed $\gamma>0$.
+Following Rubin's approach, we replace $r^\gamma$ by
+$(\ln r)^{5/2}$ with explicit constants. The proof of Theorem~\ref{thm:manyupper} gives $47.5$
+in place of $100$. With $100$, the theorem improves on $\sqrt{6.37/k}$ from Proposition~\ref{prop:quadratic}
+only for $k>4.19\cdot10^{27}$ (Subsection~\ref{subsec:manyproof}).
+
+\paragraph{What comes from Rubin's proof.}
+We adapt~\cite[Sections~2.1 and 3.1--3.5]{Rubin}. In each round,
+vertical cuts, sampled lines through pairs of sites and vertical walls
+partition the $n$ sites into small parts. We put the vertices and finite
+wall ends in the net. If a convex set $C$ with more than $n/r$ sites
+misses the net, two sites $p,q$ of $C$ delimit a vertical strip in
+which the sites of $C$ occupy few parts in many rounds.
+A second construction, for triangles in Rubin's proof and for hulls of four
+sites here, gives lines through pairs in these parts with few of a selected
+set of sites above them. These lines bound cones analogous to Rubin's characteristic
+wedges. For suitable pairs of apices the cones are nested. Segments from
+the first apex to sites in the second cone cross a cut inside $C$.
+We count these crossings by weight.
+
+\paragraph{What is different.}
+Rubin~\cite[Sections~3.1, 3.2, 3.4 and 3.6]{Rubin} recurses on sets crowded
+in a slab of either of two decompositions with $r_0$ and $s_0$ vertical
+lines, respectively. A second recursion treats sets containing $\lceil\eps n\rceil$
+sites among which a prescribed fraction of pairs span lines crossing too
+many cells. This step halves the required fraction and divides the bound
+on the density of available pairs by a factor of order $r_0$. Taking
+$r_0$ to be a small power of $r$ keeps the depth bounded and the fraction
+bounded away from zero. For small $\gamma>0$ Rubin sets $\eta=\gamma/100$,
+$s_0=\Theta(r^\eta)$ and $r_0=\Theta(r^{\eta^2})$. The recurrence~\cite[(20)]{Rubin}
+includes a term $O(r^{3/2+7\eta})$ and yields the exponent $3/2+\gamma$.
+We avoid both recursions.
+\begin{itemize}
+\item The slabs are the leaves of a binary tree of $O(\ln r)$ levels. They are so thin that the quadratic bound suffices in each.
+A site is combined only with the $O(\ln r)$ vertical lines on its path in the tree.
+\item After every round we double the weights of its bad pairs.
+After $O(\ln r)$ rounds only $O((n/r)^2)$ pairs have been bad
+in at least half the rounds. We then average over all rounds. Reweighting of this kind goes back at least to Chazelle and Welzl~\cite[Section~4]{CW}, and the count over all rounds is the usual analysis of
+boosting~\cite[Section~3.6]{AHK}.
+\item Within each principal slab Rubin groups apices by dyadic ranges
+of the number of sites in their wedge in that slab and constructs
+a sparse graph for each type~\cite[Proposition~3.9 and Lemma~3.13]{Rubin}. Our single system of weights on the crossings
+serves cones of all sizes and costs two harmonic sums.
+\end{itemize}
+
+\subsection{Points on a line and the quadratic bound}\label{subsec:picking}
+
+For $u\in\RR^2$ let $x(u)$ and $y(u)$ be its coordinates. For $u,v\in\RR^2$ with $x(u)\ne x(v)$ the \emph{slope} of $uv$ is $(y(v)-y(u))/(x(v)-x(u))$.
+
+Nets of the following kind occur in~\cite[Section~9]{ABFK} and~\cite[Lemma~2.5]{Rubin}.
+
+\begin{lemma}\label{lem:pick}
+Let finitely many points on a vertical line have nonnegative weights with sum $\Omega$, and let $X>0$. Some set of at most $\Omega/X$
+points of the line meets every convex set that contains points of total weight at least $X$.
+\end{lemma}
+
+\begin{proof}
+Go through the heights from the bottom to the top and add up the weights, all points of one height together. When the sum is at least $X$, choose the current point and reset the sum to zero. Every chosen point uses up a weight of at least $X$. A
+convex set meets the line in an interval. If this interval contains no chosen point, then its weights were added without reaching $X$.
+\end{proof}
+
+\begin{proposition}\label{prop:quadratic}
+Let $P$ be a set of $n$ sites, let $m>0$, and put $b=6.36563\,(n/m)^2-1$. Some set of at most $\max(0,b)$ points meets every convex set that contains
+more than $m$ sites. In particular
+\[
+  \eps_k\le\sqrt{\frac{6.36563}{k+1}}<\sqrt{\frac{6.37}k}\qquad\text{for every }k\ge1 .
+\]
+\end{proposition}
+
+\begin{proof}
+This is the argument of~\cite[Section~9]{ABFK} with another choice of the ratio $\alpha$ below. Govindarajan and Nivasch~\cite[footnote~2]{GN} noted
+that this gives nets of $6.37r^2+o(r^2)$ points. We use induction on $n$. For $n\le m$ there is nothing to do. Let $n>m$,
+and put $\alpha=0.8478$ and $\beta=1-\alpha=0.1522$. Order the sites by nondecreasing abscissa, breaking ties arbitrarily.
+Let $p$ have rank $\lfloor n/2\rfloor+1$, and let $A$ and $B$ consist of
+the sites before and after $p$, respectively. Each has at most $n/2$ sites. We take $p$, the nets for $A$ and $B$ with $\alpha m$ in place of $m$, and points on the vertical line through $p$. For each
+pair in $A\times B$ choose a point of this line on the segment between the two sites and give it weight $1$. Lemma~\ref{lem:pick} with $X=\alpha\beta m^2$ gives at most $n^2/(4\alpha\beta m^2)$ points.
+
+Let $C$ be a convex set with more than $m$ sites that misses $p$ and the nets for $A$ and $B$. Put $a=\abs{C\cap A}$ and $b'=\abs{C\cap B}$.
+Since $a,b'\le\alpha m$ and $a+b'>m$, we have
+$ab'\ge\alpha m(a+b')-\alpha^2m^2>\alpha\beta m^2$.
+All $ab'$ corresponding crossings lie in $C$, so Lemma~\ref{lem:pick}
+gives a chosen point in $C$.
+
+Put $R=n/m>1$. The number of points is at most
+\[
+  1+2\max\Bigl(0,\,6.36563\,\frac{R^2}{4\alpha^2}-1\Bigr)+\frac{R^2}{4\alpha\beta}\le6.36563\,R^2-1 .
+\]
+Indeed $6.36563/(2\alpha^2)+1/(4\alpha\beta)\le6.36563$, and $2\le6.36563-1/(4\alpha\beta)$. For the last claim take
+$m=\eps n$ with $\eps^2=6.36563/(k+1)$.
+\end{proof}
+
+\subsection{The main proposition and its parameters}\label{subsec:manyparams}
+
+For $\theta\ge1$ put
+\begin{equation}\label{eq:scales}
+  t=\sqrt{1+\tfrac1{17}\ln\theta},\qquad\lambda=\theta t^3,\qquad r=9\cdot10^{11}\,\theta^2,\qquad B=5.184\cdot10^{24}\,\theta^3t^5 .
+\end{equation}
+
+\begin{proposition}\label{prop:bignet}
+Let $\theta\ge1$, and let $P$ be a set of $n\ge1$ sites. Some set of at most $B$ points meets every convex set that contains more
+than $n/r$ sites.
+\end{proposition}
+
+If $n\le B$, we take $P$ itself. From now on let $n>B$. For all but finitely many $a$ the map $(x,y)\mapsto(x+ay,y)$ gives the sites different abscissas. Such a map preserves convexity, so
+we may assume that no two sites have the same abscissa. Put $\kappa=n/r$. Table~\ref{tab:manyparams} contains the other parameters.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+Parameter & Value & Meaning\\
+\midrule
+$d$ & $26+\lceil\log_2\theta\rceil$ & levels of the binary tree of vertical cuts\\
+$N,\ M$ & $2.4\cdot10^{16}\lambda^2,\ \lceil n/N\rceil$ & a part has at most $M$ sites\\
+$s$ & $\lceil3.5\cdot10^8\lambda\rceil$ & number of pair draws used for the lines of a round\\
+$T$ & $8.35\cdot10^8\lambda$ & bound on the part count in Lemma~\ref{lem:round}(c)\\
+$h$ & $\kappa/T$ & scale for the number of sites of $C$ in one part\\
+$J$ & $\lceil5000\,t^2\rceil$ & half of the number of rounds\\
+$G$ & $\lceil3200\,r\,T\,t^2\rceil$ & maximum number of choices for fat quadruples\\
+$D_0,\ D_1$ & $\kappa/1000,\ 2\cdot10^7\,\kappa\,\theta\,t$ & lower and upper cutoffs for cone sizes\\
+$L$ & $25\,t^2$ & bound for $1+\ln(D_1/D_0)$\\
+$X$ & $1.15\cdot10^{-5}\,h\kappa/t^4$ & weight that leads to a point on a cut\\
+$\varphi$ & $10^{-11}\,\kappa/t^2$ & threshold for sites above a line on one side of a slab\\
+$E$ & $0.000302\,\kappa/t^2$ & bound on exceptions to tameness after the first removal\\
+\bottomrule
+\end{tabular}
+\caption{Parameters in the proof of Proposition~\ref{prop:bignet}.}
+\label{tab:manyparams}
+\end{table}
+
+We checked the numerical coefficients with exact fractions.
+All fixed logarithmic bounds, including $0.693<\ln2<0.6932$ and
+$\ln10<2.303$, can be verified as follows. For $0<a<400$ put
+$S=\sum_{i=0}^{399}a^i/i!$. Then $S<\mathrm e^a\le S+(a^{399}/399!)a/(400-a)$,
+since the ratios from the last retained term onwards are at most $a/400$.
+
+\begin{lemma}\label{lem:manyparams}
+Let $\theta\ge1$ and $n>B$. Then the following inequalities hold.
+\begin{enumerate}
+\item[(a)] $h\ge1000$, $\kappa\ge1000$, $M\le1.001\,n/N$ and $1000\cdot2^d\le n$.
+\item[(b)] $2^{26}\theta\le2^d\le2^{27}\theta$ and $d\le27t^2$.
+\item[(c)] $s+2^d+5.0625N/(s+1)\le T$ and $(s+2^d)^2+162N\le4.2\cdot10^{18}\lambda^2$.
+\item[(d)] $1+\ln(D_1/D_0)\le L$.
+\item[(e)] $\mathrm e^{-J/50}n^2\le10^{-4}\kappa^2$ and $\mathrm e^{-0.05\,Gh/n}\,n^4\le10^{-18}\kappa^4/t^2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Put $v=t^2-1\ge0$. Then $\ln\theta=17v$ and $\ln t\le v$. Also $3\ln t\le\frac32\cdot\frac1{17}\ln\theta$, so $t^3\le\theta$.
+
+(a) We have $h=n/(rT)\ge\frac{5.184\cdot10^{24}}{9\cdot10^{11}\cdot8.35\cdot10^8}\,t^2\ge1000$ and $\kappa\ge h$. Also
+$n/N\ge\frac{5.184\cdot10^{24}}{2.4\cdot10^{16}}\,\theta/t\ge1000$, which gives the bound for $M$. By (b), $1000\cdot2^d\le1000\cdot2^{27}\theta\le n$.
+
+(b) The first claim is clear, and $d<27+17v/\ln2\le27+27v$.
+
+(c) Here $s\le3.51\cdot10^8\lambda$ and $2^d\le2^{27}\lambda$, so $s+2^d\le4.86\cdot10^8\lambda$. Moreover
+$5.0625N/(s+1)\le3.48\cdot10^8\lambda$. Finally $4.86^2\cdot10^{16}+162\cdot2.4\cdot10^{16}\le4.2\cdot10^{18}$.
+
+(d) Since $D_1/D_0=2\cdot10^{10}\,\theta t$, the left side is at most $1+\ln(2\cdot10^{10})+18v\le25+18v\le L$.
+
+(e) We have $\ln r\le12\ln10+34v\le27.64+34v$. The first claim says that $J/50\ge2\ln r+4\ln10$. The left side is at least
+$100+100v$, and the right side is at most $64.6+68v$. For the second claim note that $rTh=n$. So
+$0.05\,Gh/n\ge160t^2=160+160v$, and we need at least $4\ln r+18\ln10+2\ln t\le152.1+138v$.
+\end{proof}
+
+\subsection{Thin slabs}\label{subsec:thinslabs}
+
+The slabs in this subsection replace those of~\cite[Section~3.1]{Rubin}. Divide $P$ by a vertical line that contains no site into two halves whose sizes differ by at most one. Divide each half in the same way, and continue for a total of $d$ levels. The $2^d-1$ lines are
+called \emph{cuts}. They bound $2^d$ \emph{slabs}, and each slab contains at most $n/2^d+1\le1.001\,n/2^d$ sites. For a site $u$ let $\mathrm{path}(u)$ be the set of the $d$ cuts that divide the
+sets containing $u$. Sites in the same slab have the same path and are on the same side of every cut. If $u$ and $e$ are in different slabs, then the
+cut that first separates them belongs to both paths.
+
+Apply Proposition~\ref{prop:quadratic} to the sites in each slab with $m=0.0003\,\kappa/t^2$. Let $Q_1$ be the union of these $2^d$ nets. Then
+\begin{equation}\label{eq:slabheavy}
+  \text{a convex set that misses }Q_1\text{ contains at most }0.0003\,\kappa/t^2\text{ sites of each slab.}
+\end{equation}
+
+\subsection{Rounds of lines and walls}\label{subsec:rounds}
+
+The decomposition in this subsection and the net of its vertices are adapted from~\cite[Sections~3.2 and~3.3]{Rubin}. Let $\Pi$ be the set of pairs $(a,b)$ of sites with $x(a)<x(b)$. A \emph{round} consists of a set $F$ of at most $s$ lines, each through the two sites of a pair in $\Pi$, and of a set $\mathcal W$
+of sites. Let $\mathcal L$ be the union of $F$ and the set of all cuts. Then $\abs{\mathcal L}\le s+2^d-1$. Two points of the plane are in the same \emph{cell} if they are on the same side of every line of
+$\mathcal L$. Points on a line of $F$ count as above it, and points on a cut count as right of it. Cells are convex. Each site of $\mathcal W$ begins a new \emph{part} of its cell. So
+two sites are in the same part if they are in the same cell and no $u\in\mathcal W$ in this cell satisfies $x(v)<x(u)\le x(v')$, where $v$ is the left one of the two sites and $v'$ the right one.
+
+Let $u$ be a site. A pair $(a,b)$ \emph{meets the wall} at $u$ if at the abscissa $x(u)$ the line $ab$ is strictly above all lines of $F$ that pass through $u$ or below $u$, and strictly below all lines of $F$ that
+pass above $u$. A pair is \emph{bad} in the round if it meets the walls at $5.0625N/(s+1)$ or more sites of $\mathcal W$.
+
+\begin{lemma}\label{lem:round}
+Let the pairs in $\Pi$ have positive weights with sum $\Omega$. There is a round with the following properties.
+\begin{enumerate}
+\item[(a)] Every part has at most $M$ sites, and $\abs{\mathcal W}\le81N$.
+\item[(b)] The total weight of the bad pairs is at most $0.4\,\Omega$.
+\item[(c)] There is a set $R$ of at most $(s+2^d)^2+162N$ points such that the following holds. Let $C$ be a convex set that misses $R$, and let $(a,b)\in\Pi$ be a pair
+of sites of $C$ that is not bad. Then the sites $u\in C$ with $x(a)\le x(u)\le x(b)$ lie in at most $T$ parts.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{Lines.} Draw pairs $\pi_0,\dots,\pi_s$ independently, with probabilities proportional to the weights. Fix a site $u$. Compare the $s+1$ heights at $x(u)$, counting draws separately.
+A draw meets the wall defined by the other draws only if it is
+the unique maximum among heights at most $y(u)$ or the unique
+minimum among heights greater than $y(u)$. Thus at most two
+indices qualify, even when lines repeat. By
+symmetry $\pi_0$ has this property with probability at most $2/(s+1)$. Clarkson and Shor
+use this exchange argument in the second proof of~\cite[Theorem~3.9]{CS}. Let $F$ consist of the lines of $\pi_1,\dots,\pi_s$, and let $\omega(u)$ be the total weight of the pairs that meet the wall at $u$. Thus
+the expected value of $\omega(u)$ is at most $2\,\Omega/(s+1)$. Fix $F$ such that $\sum_{u\in P}\omega(u)\le2n\,\Omega/(s+1)$.
+
+\emph{Walls.} Number the sites of each cell from left to right by $0,1,2,\dots$. For a residue $\rho$ modulo $M$ let $\mathcal W_\rho$ be the set of all sites with number congruent to $\rho$. With
+$\mathcal W=\mathcal W_\rho$ every part has at most $M$ sites. Give each site $u$ the cost $(s+1)\,\omega(u)+0.025\,\Omega$. The sum of all costs is at most $2.025\,n\,\Omega\le2.025\,MN\,\Omega$. Hence we
+can choose $\rho$ such that the sites of $\mathcal W$ have total cost at most $2.025\,N\Omega$. It follows that $\abs{\mathcal W}\le81N$. If $\Omega'$ is the weight of the bad pairs, then
+$5.0625\,N\Omega'\le(s+1)\sum_{u\in\mathcal W}\omega(u)\le2.025\,N\Omega$, so $\Omega'\le0.4\,\Omega$.
+
+\emph{The set $R$.} It consists of the crossing points of any two lines of $\mathcal L$ and of the ends of the walls. For $u\in\mathcal W$ these are the highest point of a line of $F$ at or below $u$ and the lowest
+point of a line of $F$ above $u$, on the vertical line through $u$, as far as they exist. A missing lower or upper end has formal height $-\infty$ or $+\infty$, respectively, and adds no point to $R$. Thus $R$ has at most $\abs{\mathcal L}^2+162N$ points.
+
+Let $C$ and $(a,b)$ be as in (c). First, $C$ meets at most $\abs{\mathcal L}+1$ cells. To see this, insert the lines of $\mathcal L$ one after the other. If a new line $\ell$ divided $C\cap c$ and $C\cap c'$ for two different old cells $c,c'$, then by
+convexity $\ell\cap C$ would contain a point of $c$ and a point of $c'$. An old line separates these two points, so it crosses $\ell$ in $C$. But the crossing point is in $R$. So every new line increases the number of cells that meet $C$ by at most one.
+
+Second, let $u\in\mathcal W$, and let $v,v'$ be sites of $C$ in the cell of $u$ with $x(a)\le x(v)<x(u)\le x(v')\le x(b)$. We claim that $(a,b)$ meets the wall at $u$. The segment $vv'$ contains a point $w$ with abscissa $x(u)$.
+It is in $C$ and in the cell of $u$, hence not below the lower end and strictly below the upper end of the wall. The segment $ab$ contains a point $w'\in C$ with the same abscissa. If $w'$ were not strictly between the two ends, then one of
+the ends would be on the segment $ww'$ and hence in $C$, which is impossible.
+
+Since $(a,b)$ is not bad, fewer than $5.0625N/(s+1)$ sites of $\mathcal W$ separate two of the sites in (c) in this way, and each of them increases the number of parts by at most one. So the number of parts
+is at most $\abs{\mathcal L}+1+5.0625N/(s+1)\le T$ by Lemma~\ref{lem:manyparams}(c).
+\end{proof}
+
+We apply the lemma $2J$ times. In the first round all weights are $1$. After each round we double the weights of its bad pairs. The total weight grows by a factor of at most
+$1.4$ each time, so at the end it is at most $1.4^{2J}\abs\Pi$. A pair that is bad in at least $J$ rounds has a final weight of at least $2^J$. By Lemma~\ref{lem:manyparams}(e),
+\begin{equation}\label{eq:badpairs}
+  \text{at most }(1.96/2)^Jn^2\le\mathrm e^{-J/50}n^2\le10^{-4}\kappa^2\text{ pairs are bad in at least }J\text{ rounds.}
+\end{equation}
+Let $Q_2$ be the union of the $2J$ sets $R$. For sites $u,v$ let $\mu(u,v)$ be the proportion of the rounds in which $u$ and $v$ are in the same part. If $\mu(u,v)>0$, then $u$ and $v$ are in the same slab, because $\mathcal L$ contains all cuts. By Lemma~\ref{lem:round}(a),
+\begin{equation}\label{eq:rows}
+  \mu(u,v)=\mu(v,u),\qquad\sum_{v\in P}\mu(u,v)\le M\quad\text{for every site }u .
+\end{equation}
+
+\subsection{Fat quadruples}\label{subsec:fat}
+
+The net in this subsection replaces the net for triangles in~\cite[Theorem~2.1]{Rubin}. Call $(p,q,u,e)\in P^4$ \emph{fat} if $\conv\{p,q,u,e\}$ contains at
+least $0.05h$ sites. Count ordered quadruples separately even when their
+hulls coincide. While $H>0$ fat quadruples remain unhit, choose a site
+meeting as many of their hulls as possible. There are at least $0.05hH$ incidences
+with the $n$ sites, so this choice hits at least $0.05hH/n$ hulls. Stop after $G$ choices or when none remain.
+Let $Q_3$ be the set of chosen sites. At most
+$(1-0.05h/n)^Gn^4\le\mathrm e^{-0.05Gh/n}n^4$ fat quadruples remain unhit. By Lemma~\ref{lem:manyparams}(e),
+\begin{equation}\label{eq:fat}
+  \text{a convex set that misses }Q_3\text{ contains at most }10^{-18}\kappa^4/t^2\text{ fat quadruples.}
+\end{equation}
+
+\subsection{Weights on the cuts}\label{subsec:cutweights}
+
+Let $u$ be a site, and let $c\in\mathrm{path}(u)$. Let $V_c(u)$ be the set of the sites $v$ in the direction of the cut, that is, with $x(v)>x(u)$ if $c$ is right of $u$, and with $x(v)<x(u)$ otherwise. For $v,z\in V_c(u)$ let
+$\nu$ be the number of sites $w\in V_c(u)$ for which the slope of $uw$ is in the closed interval between the slopes of $uv$ and $uz$. Put
+\[
+  f_u(v,z)=\begin{cases}1/\max(D_0,\nu),&\nu\le D_1,\\0,&\nu>D_1.\end{cases}
+\]
+For every cut $c$, every site $u$ with $c\in\mathrm{path}(u)$ and every site $z$ on the other side of $c$, we put the weight
+\begin{equation}\label{eq:weight}
+  \frac h{D_1}+\sum_{v\in V_c(u)}\mu(u,v)\,f_u(v,z)
+\end{equation}
+on the point where the segment $uz$ crosses $c$.
+At coincident crossings we add the contributions of all triples $(c,u,z)$. On each cut apply Lemma~\ref{lem:pick} with the threshold $X$. Let $Q_4$ be the union of the resulting sets. Then
+\begin{equation}\label{eq:cutweight}
+  \text{if a convex set }C\text{ misses }Q_4,\text{ then the weight on }c\cap C\text{ is less than }X\text{ for every cut }c .
+\end{equation}
+
+\begin{lemma}\label{lem:cutweight}
+The sum of the weights on all cuts is at most $L\,d\,n\,M+d\,n^2h/D_1$.
+\end{lemma}
+
+\begin{proof}
+There are $dn$ pairs $(c,u)$ with $c\in\mathrm{path}(u)$ and at most $n$ sites $z$ for each of them. This gives the second term.
+
+Fix $u,c$ and $v\in V_c(u)$. List the sites $z\in V_c(u)$ for which the
+slope of $uz$ is at least that of $uv$ as $z_1,z_2,\dots$ in nondecreasing
+order of slope, breaking ties arbitrarily. The closed interval for $z_j$
+counts at least $z_1,\ldots,z_j$, so $\nu\ge j$. Thus $f_u(v,z_j)=0$
+if $j>D_1$, and $f_u(v,z_j)\le1/\max(D_0,j)$ otherwise.
+The sum over these sites is at most
+\[
+  \sum_{1\le j\le D_1}\frac1{\max(D_0,j)}\le\int_0^{D_1}\frac{\mathrm d\tau}{\max(D_0,\tau)}=1+\ln\frac{D_1}{D_0}\le L .
+\]
+For strictly smaller slopes use nonincreasing order to get the same bound. Hence $\sum_zf_u(v,z)\le2L$.
+
+It remains to sum $\mu(u,v)$ over all $c,u$ and $v\in V_c(u)$. For distinct $u,v$ with $\mu(u,v)>0$ the paths coincide, and $u,v$
+are on the same side of each cut on the path. For each such cut exactly
+one of $v\in V_c(u)$ and $u\in V_c(v)$ holds. Since $u\notin V_c(u)$,
+symmetry gives the sum as
+$\frac d2\sum_{u\ne v}\mu(u,v)\le dnM/2$ by~\eqref{eq:rows}.
+\end{proof}
+
+\subsection{The number of points}\label{subsec:cost}
+
+Let $Q=Q_1\cup Q_2\cup Q_3\cup Q_4$. Table~\ref{tab:manycost} shows that $\abs Q\le5.055\cdot10^{24}\,\theta^3t^5<B$. For $Q_1$ use $n/\kappa=r$ and $2^d\ge2^{26}\theta$. For $Q_2$ use Lemma~\ref{lem:manyparams}(c),
+$J\le5001\,t^2$ and $t^3\le\theta$. For $Q_4$ use Lemma~\ref{lem:cutweight}, $M\le1.001\,n/N$, $d\le27t^2$ and $n^2/(h\kappa)=r^2T$.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\begin{tabular}{@{}llll@{}}
+\toprule
+Net & Number of points, at most & Bound divided by $\theta^3t^5$ & Share of $B$\\
+\midrule
+$Q_1$ & $2^d\cdot6.36563\,\bigl(1.001\,n\,t^2/(0.0003\,\kappa\,2^d)\bigr)^2$ & $8.56\cdot10^{23}$ & $0.166$\\
+$Q_2$ & $2J\bigl((s+2^d)^2+162N\bigr)$ & $4.21\cdot10^{22}$ & $0.009$\\
+$Q_3$ & $G$ & $2.405\cdot10^{24}$ & $0.465$\\
+$Q_4$ & $\bigl(L\,d\,n\,M+d\,n^2h/D_1\bigr)/X$ & $1.656\cdot10^{24}+9.51\cdot10^{22}$ & $0.32+0.02$\\
+\bottomrule
+\end{tabular}
+\caption{The sizes of the four nets. The numbers in the last two columns are rounded up.}
+\label{tab:manycost}
+\end{table}
+
+\subsection{A heavy set that misses the net}\label{subsec:heavymiss}
+
+For the rest of the proof of Proposition~\ref{prop:bignet} we suppose, for contradiction, that a convex set $C$ with more than $\kappa$ sites misses $Q$. Let $S$ be a set of $\lceil\kappa\rceil\le2\kappa$ sites of $C$.
+
+\begin{lemma}\label{lem:anchors}
+There are $p,q\in S$ with $x(p)<x(q)$ such that $(p,q)$ is bad in fewer than $J$ rounds, at most $10^{-3}\kappa\varphi$ pairs $(u,e)$ of sites of $C$ form a fat quadruple $(p,q,u,e)$, and at least $0.968\kappa$ sites of
+$S$ have abscissas strictly between $x(p)$ and $x(q)$.
+\end{lemma}
+
+\begin{proof}
+Let $p$ be one of the first $\lceil0.015\kappa\rceil$ sites of $S$ in the order of the abscissas, and let $q$ be one of the last $\lceil0.015\kappa\rceil$. At least $0.97\kappa-2\ge0.968\kappa$ sites of $S$ lie between these two groups. There are at least $2.25\cdot10^{-4}\kappa^2$ such pairs $(p,q)$. By~\eqref{eq:badpairs} at most $10^{-4}\kappa^2$ of them are bad in $J$ or more rounds. By~\eqref{eq:fat} at most
+$10^{-4}\kappa^2$ of them have more than $10^{-14}\kappa^2/t^2=10^{-3}\kappa\varphi$ pairs $(u,e)$ as in the second condition. So some pair remains.
+\end{proof}
+
+At least $0.484\kappa$ of the sites between $p$ and $q$ are on or above the line $pq$, or at least $0.484\kappa$ are on or below it. We carry the entire construction along under changes of coordinates,
+keeping each round's partition and list of bad pairs fixed. Thus $\mu$
+and the part counts are unchanged. Under $(x,y)\mapsto(x,\pm y+ax+b)$
+slopes $m$ become $\pm m+a$, preserving membership in closed slope
+intervals and hence the weights~\eqref{eq:weight} on the transformed cuts.
+We may thus assume that $y(p)=y(q)=0$ and that the set
+\[
+  S_1=\{u\in S:\ x(p)<x(u)<x(q),\ y(u)\ge0\}
+\]
+has at least $0.484\kappa$ elements.
+
+\paragraph{Wrong sites.} Let $u,v\in S_1$ be in the same slab. If $v$ is right of $u$, we call $v$ \emph{wrong} for $u$ if at least $\varphi$ sites of $S_1$ to the right of the slab are strictly above the line $uv$. If $v$ is left of $u$, we call it wrong for $u$ if this holds
+for the sites of $S_1$ to the left of the slab. Such pairs correspond to the bad edges in~\cite[Section~3.4]{Rubin}.
+
+\begin{lemma}\label{lem:wrong}
+For all but at most $0.002\kappa$ sites $u\in S_1$, fewer than $0.05h$ sites to the right of $u$ and fewer than $0.05h$ sites to the left of $u$ are wrong for $u$.
+\end{lemma}
+
+\begin{proof}
+Suppose that at least $0.05h$ sites to the right of $u$ are wrong for $u$ (Figure~\ref{fig:cones}(a)). Choose any such $v^*$ maximizing the slope of $uv^*$, and let $e\in S_1$ be one of the at least $\varphi$ sites to the right of the slab and strictly above the line $uv^*$. For every wrong site $v$ to the right of
+$u$ the slope of $uv$ is smaller than the slope of $ue$. Since $x(u)<x(v)<x(e)$, the site $v$ is below the segment $ue$ and not below the segment $pq$. So $v\in\conv\{p,q,u,e\}$, and the quadruple $(p,q,u,e)$ is fat. By Lemma~\ref{lem:anchors} there are at most
+$10^{-3}\kappa\varphi$ such pairs $(u,e)$, and each $u$ occurs in at least $\varphi$ of them. So there are at most $0.001\kappa$ such sites $u$. The other direction is symmetric.
+\end{proof}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\textwidth]{fig_cones.pdf}
+\caption{Sketches of the two arguments. (a)~The proof of Lemma~\ref{lem:wrong}. The slab of $u$ is shaded in gray. Since $e$ is above the line $uv^*$, all wrong sites to the right
+of $u$ (red) lie in $\conv\{p,q,u,e\}$. (b)~The proof of
+Lemma~\ref{lem:cones}. The cone of $e$ (dark) is contained in the cone of $u$ (light). For a site $z$ in the cone of $e$ the segment $uz$ crosses the cut $c$ between $uq$ and $ue$, hence in $C$, although $z$ may be outside $C$.}
+\label{fig:cones}
+\end{figure}
+
+\paragraph{Partners.} Let $S_2\subseteq S_1$ be the set of the sites $u$ that satisfy the two inequalities of Lemma~\ref{lem:wrong}. Then $\abs{S_2}\ge0.48\kappa$. Let $u,v\in S_2$ be in the same slab such that $y(v)\ge y(u)$, $v$ is not wrong for $u$, and $u$ is not wrong for $v$. We call $v$ a \emph{right partner} of $u$ if
+$x(v)>x(u)$ and a \emph{left partner} of $u$ if $x(v)<x(u)$. Put
+\[
+  g(u)=\min\Bigl(h,\sum_v\mu(u,v)\Bigr),\qquad g'(u)=\min\Bigl(h,\sum_{v'}\mu(u,v')\Bigr),
+\]
+where $v$ runs over the right partners and $v'$ over the left partners of $u$.
+
+\begin{lemma}\label{lem:gain}
+We have $\sum_{u\in S_2}(g(u)+g'(u))\ge0.0334\,h\kappa$.
+\end{lemma}
+
+\begin{proof}
+Consider a round in which $(p,q)$ is not bad. Let $A$ be the set of the sites of $S_2$ in one part, and let $m=\abs A>0$. For $u\in A$ let $j(u)$ and $j'(u)$ be the numbers of right and left partners of $u$ in $A$. Let $u,v\in A$ with $x(u)<x(v)$. Then $v$ is a right partner of $u$ or $u$ is a left partner of $v$, unless $v$ is wrong for
+$u$ or $u$ is wrong for $v$. By the definition of $S_2$ the exception occurs for at most $0.1hm$ pairs. Hence
+\[
+  \sum_{u\in A}(j(u)+j'(u))\ge\frac{m^2}2-\frac m2-0.1hm .
+\]
+We claim that
+\begin{equation}\label{eq:partgain}
+  \sum_{u\in A}\bigl(\min(h,j(u))+\min(h,j'(u))\bigr)\ge(0.38h-0.5)\,m-0.1152h^2 .
+\end{equation}
+If $m\le h$, the minima are $j(u)$ and $j'(u)$, and the claim follows from $\frac12(m-0.48h)^2\ge0$. If $m>h$, then $\min(h,j)\ge hj/m$ for $0\le j\le m$. So the left side is at least $\frac12hm-\frac12h-0.1h^2$, which exceeds the right side by
+$0.12hm+0.0152h^2+\frac12(m-h)>0$.
+
+By Lemma~\ref{lem:round}(c) the sites of $S_2$ lie in at most $T$ parts. We add~\eqref{eq:partgain} over these parts. Since $hT=\kappa$ and $h\ge1000$, the sum is at least
+\[
+  (0.38h-0.5)\cdot0.48\kappa-0.1152\,h\kappa=0.0672\,h\kappa-0.24\,\kappa\ge0.0668\,h\kappa .
+\]
+Now take the average over all $2J$ rounds. The pair $(p,q)$ is not bad in at least $J$ of them, so the average is at least $0.0334\,h\kappa$. The function $\min(h,\cdot)$ is concave, and $\sum_v\mu(u,v)$ over the right partners $v$ of $u$ is the average of the numbers $j(u)$, and similarly for $j'(u)$. So the average is at most the sum in the lemma.
+\end{proof}
+
+If the sum of $g'$ exceeds that of $g$, reflect in the $y$-axis,
+carrying along all the data as before, and interchange the names $p$ and $q$.
+Slopes change sign, the cut weights are unchanged, and the two kinds of
+partners are interchanged. Thus Lemma~\ref{lem:gain} lets us assume that
+\begin{equation}\label{eq:gain}
+  \sum_{u\in S_2}g(u)\ge0.0167\,h\kappa .
+\end{equation}
+
+\subsection{Nested cones}\label{subsec:cones}
+
+Let $U=\{u\in S_2:g(u)>0\}$. For $u\in U$ let $\gamma(u)\ge0$ be the largest slope of $uv$ over the right partners $v$ of $u$ with $\mu(u,v)>0$, and let $\ell(u)$ be the line through $u$ with this slope. The \emph{cone} of $u$ is the set of sites
+\[
+  K(u)=\{z\in P:\ x(z)>x(u),\ 0\le\text{slope of }uz\le\gamma(u)\} .
+\]
+It contains all right partners $v$ of $u$ with $\mu(u,v)>0$. Put $\Delta(u)=\min(D_1,\abs{K(u)})$.
+
+The line $\ell(u)$ contains $u$ and a right partner $v$ of $u$, where $v$ is not wrong for $u$ and $u$ is not wrong for $v$. Therefore
+\begin{equation}\label{eq:abovelines}
+  \text{at most }2\varphi\text{ sites of }S_1\text{ outside the slab of }u\text{ are strictly above }\ell(u) .
+\end{equation}
+We call two sites $u,e\in U$ \emph{tame} if they are in different slabs, $e$ is not strictly above $\ell(u)$, and $u$ is not strictly above $\ell(e)$. The next lemma is adapted from~\cite[Proposition~3.10 and Lemma~3.12]{Rubin}.
+
+\begin{lemma}\label{lem:cones}
+Let $u,e\in U$ be tame with $x(u)<x(e)$, and let $c$ be the cut that first separates them.
+\begin{enumerate}
+\item[(a)] We have $e\in K(u)$ and $K(e)\subseteq K(u)$.
+\item[(b)] If $\abs{K(u)}\ge D_0$, then the weights~\eqref{eq:weight} for $c$, $u$ and the sites $z\in K(e)$ are on points of $c\cap C$, and their sum is at least $\abs{K(e)}\,g(u)/\Delta(u)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Let $\sigma$ be the slope of $ue$. Since the two sites are tame, $0\le\gamma(e)\le\sigma\le\gamma(u)$. So $e\in K(u)$. Let $z\in K(e)$. The slope of $ez$ is in $[0,\gamma(e)]\subseteq[0,\sigma]$. The slope of $uz$ is a weighted mean of $\sigma$ and the slope of $ez$, so it is in $[0,\sigma]\subseteq[0,\gamma(u)]$.
+
+(b) Let $z\in K(e)$. The cut $c$ is on the paths of $u$ and $e$, it is right of $u$ and left of $e$, and $x(z)>x(e)$. The sites $u,e,q$ are in $C$, and $c$ crosses $uq$ and $ue$, since $x(q)>x(e)$. The slope of $uq$ is at most $0$, the slope of $ue$ is
+$\sigma$, and the slope of $uz$ is in $[0,\sigma]$. So $uz$ crosses $c$ between $uq$ and $ue$, and this point is in $C$ (Figure~\ref{fig:cones}(b)).
+
+If $\abs{K(u)}>D_1$, the first term of~\eqref{eq:weight} is $h/D_1\ge g(u)/\Delta(u)$. Now let $D_0\le\abs{K(u)}\le D_1$. Let $v$ be a right partner of $u$ with $\mu(u,v)>0$. Then $v,z\in K(u)$, so $\nu\le\abs{K(u)}$ and $f_u(v,z)\ge1/\abs{K(u)}$. The sum in~\eqref{eq:weight} is therefore at least $g(u)/\abs{K(u)}$. In both cases every $z\in K(e)$ has weight at least $g(u)/\Delta(u)$.
+\end{proof}
+
+\subsection{End of the proof of Proposition~\ref{prop:bignet}}\label{subsec:sweep}
+
+We bound the sum in~\eqref{eq:gain} from above.
+
+\emph{Removing sites.} First remove every $u\in U$ that is strictly above $\ell(v)$ for at least $10^{-6}\kappa/t^2$ sites $v\in U$ outside its slab. By~\eqref{eq:abovelines} and $\abs U\le2\kappa$ these are at most $2\kappa\cdot2\varphi/(10^{-6}\kappa/t^2)=0.00004\,\kappa$ sites. For each remaining $u$ all but at most $E$ sites of $U$ are tame with
+$u$. Indeed, by~\eqref{eq:slabheavy} at most $0.0003\,\kappa/t^2$ sites are in the slab of $u$, including $u$ itself. Of the sites $v\in U$ outside this slab, at most $2\varphi$ lie strictly above $\ell(u)$ and fewer than $10^{-6}\kappa/t^2$ have $\ell(v)$ strictly below $u$.
+
+Next remove the remaining sites with $\abs{K(u)}<D_0$. If there are any such sites, take the leftmost one $u$.
+At most $E$ of them, including $u$, fail to be tame with $u$.
+The others belong to $K(u)$ by Lemma~\ref{lem:cones}(a).
+Thus this step removes at most $E+D_0\le0.001302\,\kappa$ sites. Let $Z$ be the set of the remaining sites of $U$. Since $g\le h$, the removed sites contribute at most
+$0.00135\,h\kappa$ to the sum in~\eqref{eq:gain}.
+
+\emph{Sweeping.} For $\tau>0$ let $a(\tau)$ be the sum of $g(u)/\Delta(u)$ over all $u\in Z$ with $\Delta(u)\ge\tau$. We claim that
+\begin{equation}\label{eq:sweep}
+  \tau\,a(\tau)\le dX+Eh .
+\end{equation}
+Suppose that the sum is not empty, and let $e$ be the rightmost site in it. Let $u$ be a site in the sum that is tame with $e$. By Lemma~\ref{lem:cones}(b) the site $u$ puts a weight of at least $\abs{K(e)}\,g(u)/\Delta(u)\ge\tau\,g(u)/\Delta(u)$ on points of $c\cap C$ for a cut
+$c\in\mathrm{path}(e)$. By~\eqref{eq:cutweight} each of the $d$ cuts in $\mathrm{path}(e)$ has a total weight of less than $X$ in $C$. So these sites $u$ contribute at most $dX$ to $\tau\,a(\tau)$. At most $E$ other sites are in the sum, including $e$, and each contributes
+$\tau\,g(u)/\Delta(u)\le g(u)\le h$.
+
+For $u\in Z$ we have $D_0\le\Delta(u)\le D_1$, and hence $a(\tau)=a(D_0)$ for $\tau\le D_0$. With~\eqref{eq:sweep} we get
+\[
+  \sum_{u\in Z}g(u)=\int_0^{D_1}a(\tau)\,\mathrm d\tau\le(dX+Eh)\int_0^{D_1}\frac{\mathrm d\tau}{\max(D_0,\tau)}\le(dX+Eh)\,L .
+\]
+Together with the removed sites, and with $d\le27t^2$, this gives
+\[
+  \sum_{u\in S_2}g(u)\le\bigl((27\cdot1.15\cdot10^{-5}+0.000302)\cdot25+0.00135\bigr)h\kappa=0.0166625\,h\kappa .
+\]
+This contradicts~\eqref{eq:gain} and proves Proposition~\ref{prop:bignet}.\qed
+
+\subsection{Proof of Theorem~\ref{thm:manyupper} and Corollary~\ref{cor:netsize}}\label{subsec:manyproof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:manyupper}]
+We prove the bound with $47.5$ in place of $100$. Put $k_1=5.184\cdot10^{24}$ and $x=\ln k$.
+
+Let $k\ge k_1$. The number $B$ in~\eqref{eq:scales} is a continuous, increasing and unbounded function of $\theta$ with the value $k_1$ at $\theta=1$. Choose $\theta\ge1$ with $B=k$. Then
+\[
+  x=\ln k_1+51(t^2-1)+5\ln t\ge51t^2 ,
+\]
+since $\ln\theta=17(t^2-1)$ and $\ln k_1>51$. Proposition~\ref{prop:bignet} gives $\eps_k\le1/r$. From $\theta^3=k/(k_1t^5)$ we obtain
+\[
+  \eps_k\le\frac1{9\cdot10^{11}\,\theta^2}=\frac{k_1^{2/3}}{9\cdot10^{11}}\,t^{10/3}k^{-2/3}\le33282\,\Bigl(\frac x{51}\Bigr)^{5/3}k^{-2/3}\le47.5\,x^{5/3}k^{-2/3} .
+\]
+The two constants are correct because $k_1^2\le(33282\cdot9\cdot10^{11})^3$ and $33282^3\le47.5^3\cdot51^5$.
+
+Let $2\le k\le k_1$. By Proposition~\ref{prop:quadratic} it suffices that $6.36563/k\le47.5^2\,x^{10/3}k^{-4/3}$, that is,
+\[
+  3\ln6.36563+x\le6\ln47.5+10\ln x .
+\]
+The difference of the right and the left side is a concave function of $x$. So it suffices to check $k=2$ and $k=k_1$. With $\ln2>0.693$ and $\ln k_1>56.8$ these are the inequalities
+$2\cdot6.36563^3\le47.5^6\cdot0.693^{10}$ and $k_1\cdot6.36563^3\le47.5^6\cdot56.8^{10}$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:netsize}]
+The empty set needs no probes. Let $n\ge1$ be the number of sites. If $r\ge9\cdot10^{11}$, use Proposition~\ref{prop:bignet} with $\theta=(r/(9\cdot10^{11}))^{1/2}$. Since $27.52<\ln(9\cdot10^{11})<34$, we have $t^2=1+\frac1{34}\ln\frac r{9\cdot10^{11}}\le\frac{\ln r}{27.52}$. So the number of points is at most
+\[
+  \frac{5.184\cdot10^{24}}{(9\cdot10^{11})^{3/2}\cdot27.52^{5/2}}\;r^{3/2}(\ln r)^{5/2}\le1530\,r^{3/2}(\ln r)^{5/2} .
+\]
+If $2\le r\le9\cdot10^{11}$, use Proposition~\ref{prop:quadratic} with $m=n/r$. We have to show that $6.36563\,r^2\le1530\,r^{3/2}(\ln r)^{5/2}$, that is, $2\ln6.36563+\ln r\le2\ln1530+5\ln\ln r$. The right side minus the left side is concave in $\ln r$.
+At the endpoints it suffices to check $6.36563^2 r\le1530^2 b^5$
+for $(r,b)=(2,0.693)$ and $(9\cdot10^{11},27.52)$.
+\end{proof}
+
+\paragraph{Comparison with the quadratic bound.}
+For $c>0$, $k\ge2$ and $x=\ln k$, we have $c\,x^{5/3}k^{-2/3}<\sqrt{6.37/k}$ exactly
+when $c^6x^{10}/k<6.37^3$. The left side of the latter inequality
+increases up to $x=10$ and then decreases. At $k=2$ the inequality
+fails even for $c=47.5$, since $47.5^6\cdot0.693^{10}>2\cdot6.37^3$.
+For $c=100$ it fails through $k=4.19\cdot10^{27}$ and holds from
+$k=4.2\cdot10^{27}$ onwards, using $x>63.602$ and $x<63.605$
+at the respective endpoints. For $c=47.5$ it fails through
+$k=2\cdot10^{25}$ and holds from $k=2.01\cdot10^{25}$ onwards,
+using $x>58.257$ and $x<58.263$, respectively.
+
+\section{An upper bound without logarithms}\label{sec:nolog}
+
+This section proves Theorem~\ref{thm:nolog}. Proposition~\ref{prop:nolognet} gives a weak $\eps$-net of $O(r^{3/2})$ points for $r=1/\eps\ge1$. For $r\ge2$ Corollary~\ref{cor:netsize} gives the explicit bound $1530\,r^{3/2}(\ln r)^{5/2}$. We do not optimize the constant here.
+
+\paragraph{Where the logarithms come from.}
+In Section~\ref{sec:manyupper} the bounds for $\abs{Q_3}$ and $\abs{Q_4}$ have orders $rT\ln r$ and $d^2(\ln r)^2r^2/T$, with $d$ of order $\ln r$. Balancing them gives $r^{3/2}(\ln r)^{5/2}$. Here the corresponding costs have orders $rT$ and $r^2/T$ at the basic scale $T=\sqrt r$. We describe the four changes for a heavy convex set $C$ missed by the net and two sites $p,q$ of $C$.
+\begin{itemize}
+\item \emph{One sample.} Let $u\in C$ and $v\notin C$ be sites above $pq$ with abscissas strictly between those of $p,q$. If $v$ is vertically no farther from $pq$ than $u$, the line $uv$ passes above both $p$ and $q$. One sample of order $rT$ supplies such partners $v$ in place of the net for fat quadruples.
+\item \emph{Few cuts.} At each stage the number of cuts depends only on the stage parameter $b$. We treat sets crowded in a slab by induction.
+\item \emph{One scale.} A mark is a line through a site. Take a strip $0<x<1$ between $p$ and $q$. Consider lines on or above both $p$ and $q$ marked at sites of $C$ with $t\le x/(1-x)\le2t$. At the ends of this interval the heights of such a mark above $pq$, multiplied respectively by $1+t$ and $1+2t$, differ by at most a factor of two. Nested squares in the plane of these two heights replace the two harmonic sums of Section~\ref{sec:manyupper}.
+\item \emph{Colors.} At stages $b=1,2,4,\dots$ up to order $\ln r$, we reduce the part size by a factor of $b^{14}$ and increase the number of pair draws by a factor of $b^{15}$. We group the sites by abscissa into bins. In each round we color pairs separately in each bin. For each pair, outside $O(b^2)$ excluded bins, the total weight of same-color crossing partners is small. For suitable $p,q$ we choose half the rounds at each stage and assign each site to the last stage at which its bin is available for $(p,q)$ in at least half the chosen rounds. One stage receives many sites. If it is the final stage, the smaller parts pay for two logarithms. Otherwise, for this stage $b$, averaging gives a round of stage $2b$ whose excluded bins contain more than half the marks selected at $b$. One of these bins suffices for the preceding argument.
+\end{itemize}
+
+\paragraph{Relation to earlier work.}
+Rubin~\cite[Theorem~1.1]{Rubin} proved the bound $O(r^{3/2+\gamma})$ for every fixed $\gamma>0$. We adapt his edge $pq$, the partition by sampled lines and vertical walls, and the use of its vertices as probes~\cite[Sections~3.1--3.3]{Rubin}. We retain the recursion for sets crowded in a slab. As in Section~\ref{sec:manyupper}, reweighting pairs replaces the recursion for sets with many pairs whose lines cross too many cells. Rubin groups good apices by dyadic ranges of the number of other sites of the slab in their characteristic wedge~\cite[Section~3.4]{Rubin}. We group sites by abscissa.
+
+\subsection{The proposition and its parameters}\label{subsec:nologparams}
+
+\begin{proposition}\label{prop:nolognet}
+There is an absolute constant $K$ with the following property. Let $r\ge1$, and let $P$ be a set of $n\ge1$ sites. Some set of at most $K\,r^{3/2}$ points meets every convex set that contains more than $n/r$ sites.
+\end{proposition}
+
+We prove the proposition by induction on $n$, for all $r\ge1$ at the same time. The constants in $O(\cdot)$ are absolute and do not depend on $K$. Put $\kappa=n/r$ and $L=10+\ln r$. Let $b_*<2L$ be the least power of two with $b_*\ge L$. The numbers $b=1,2,4,\dots,b_*$ are called \emph{stages}. There are at most $2+\log_2L\le L$ of them. Table~\ref{tab:nologparams} lists the other parameters.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+Parameter & Value & Meaning\\
+\midrule
+$A,\ H$ & $2^{18},\ 2^{2^{16}}$ & a pair is excluded in at most $Ab^2$ bins, and there are at most $H$ colors\\
+$c_0$ & $1/(30000A)$ & $c_0\kappa/b^3$ is the threshold in the slabs of stage $b$\\
+$W$ & $2\cdot10^8$ & number of coarse slabs\\
+$\Gamma,\ G_b$ & $256\,(2/c_0)^3,\ \Gamma b^{10}$ & $G_b$ is the number of slabs of stage $b$\\
+$J$ & $\lceil1000L\rceil$ & half of the number of rounds of a stage\\
+$s_b$ & $\lceil\sqrt r\,b^{15}\rceil$ & pair draws used to form the lines of a round\\
+$M_b$ & $\lceil n/(rb^{14})\rceil$ & a part has at most $M_b$ sites\\
+$T_b$ & $15H\sqrt r/b$ & threshold for declaring a pair bad\\
+$Z$ & $\lceil44000\,H\,r^{3/2}\rceil$ & upper bound on the number of sampled sites\\
+$h_b,\ h_*$ & $J\kappa/(72Ab^3),\ J\kappa/(9b_*)$ & mark thresholds for the local and global lemmas\\
+\bottomrule
+\end{tabular}
+\caption{Parameters in the proof of Proposition~\ref{prop:nolognet}. Here $A,H,c_0,W,\Gamma$ are absolute constants.}
+\label{tab:nologparams}
+\end{table}
+
+Let $r_0$ be an absolute constant such that $\sqrt r\ge2^{14}\,\Gamma\,L^{14}$ for all $r\ge r_0$. If $r<r_0$, then Proposition~\ref{prop:quadratic} with $m=n/r$ gives at most $6.36563\,r^2\le7\sqrt{r_0}\,r^{3/2}$ points. If $n\le r^{3/2}$, we take $P$ itself. We shall choose $K\ge7\sqrt{r_0}\ge1$. From now on let $r\ge r_0$ and $n>r^{3/2}$. Then
+\begin{equation}\label{eq:nologcase}
+  b_*^{14}\le\sqrt r,\qquad2\Gamma b_*^{11}\le\sqrt r,\qquad\sqrt r/b_*\ge20L,\qquad\kappa>\sqrt r .
+\end{equation}
+Hence $n/(rb^{14})>1$ for every stage $b$, and
+\begin{equation}\label{eq:nologround}
+  s_b\le2\sqrt r\,b^{15},\qquad M_b\le\frac{2n}{rb^{14}},\qquad Z\le44001\,H\,r^{3/2},\qquad T_b\ge1 .
+\end{equation}
+As in Subsection~\ref{subsec:manyparams} we may assume that no two sites have the same abscissa. The fixed numerical comparisons in this section are comparisons of fractions, which we checked exactly, together with $\mathrm e>2$, $\ln2>0.693$ and $\ln4<1.39$. The last two follow from the bounds for the exponential series in Subsection~\ref{subsec:manyparams} at $0.693$ and $1.39$.
+
+\subsection{Slabs, strips and bins}\label{subsec:nologbins}
+
+Let $G$ be an integer with $2\le G\le n$, and divide $P$ by $G-1$ vertical lines without sites, called \emph{cuts}, into $G$ slabs with at most $\lceil n/G\rceil\le2n/G$ sites each. Let $m'>0$. For every slab with $n'>m'$ sites the induction hypothesis with $r'=n'/m'>1$ gives at most $K\,(2n/(Gm'))^{3/2}$ points that meet every convex set with more than $m'$ sites of this slab. The union of these nets has at most $G\,K\,(2n/(Gm'))^{3/2}=(2\kappa/m')^{3/2}G^{-1/2}\,K\,r^{3/2}$ points, and a convex set that misses it contains at most $m'$ sites of each slab. We use this construction for one partition into $W$ \emph{coarse} slabs with $m'=\kappa/100$, and for every stage $b$ for a partition into $G_b$ slabs with $m'=c_0\kappa/b^3$. We have $W\le G_b\le\sqrt r\le n$ by~\eqref{eq:nologcase}. Let $Q_1$ be the union of all these nets. Since $16\cdot200^3\le W$ and $(2/c_0)^{3/2}\,\Gamma^{-1/2}=\frac1{16}$, we obtain
+\[
+  \abs{Q_1}\le\Bigl(\frac{200^{3/2}}{\sqrt W}+\sum_b\frac{b^{9/2}}{16\,b^5}\Bigr)K\,r^{3/2}\le\tfrac12\,K\,r^{3/2} ,
+\]
+because the sum of $b^{-1/2}$ over the powers of two is $1/(1-2^{-1/2})<4$. Moreover,
+\begin{equation}\label{eq:nologcrowded}
+  \begin{gathered}
+  \text{a convex set that misses }Q_1\text{ contains at most }\kappa/100\text{ sites of each coarse slab}\\
+  \text{and at most }c_0\kappa/b^3\text{ sites of each slab of stage }b .
+  \end{gathered}
+\end{equation}
+
+The open region between two coarse slabs that are not adjacent is called a \emph{strip}. There are fewer than $W^2$ strips. For each strip we carry out the following construction twice, for $P$ and for its image under $(x,y)\mapsto(x,-y)$, and we reflect the points of the second net back. These are the two \emph{orientations}. Fix a strip and an orientation. Let $E$ be the set of pairs $e=(p,q)$ of sites with $p$ in the slab to the left of the strip and $q$ in the slab to the right of it. We assume that $E\ne\varnothing$. We map the strip to $\{0<x<1\}$ by an increasing affine change of abscissa. Throughout, we identify each transformed site with its original site in $P$ and return all probes to the original coordinates. We write $\ell(x)$ for the height of a nonvertical line $\ell$ at the abscissa $x$. For $0<x<1$ put $s(x)=x/(1-x)$. This function increases from $0$ to $\infty$, and $(1+s)\,\ell(x)=\ell(0)+s\,\ell(1)$ for $s=s(x)$. If two different lines $\ell,\ell'$ have the same height at the abscissa $x$, then
+\begin{equation}\label{eq:nologcross}
+  \ell(0)-\ell'(0)=s(x)\,\bigl(\ell'(1)-\ell(1)\bigr),\quad\text{and both sides are nonzero.}
+\end{equation}
+
+A \emph{bin} is an interval $[2^i,2^j]$ with integers $i<j$. We say that a point of the strip with abscissa $x$ is in the bin $I$ if $s(x)\in I$. The \emph{shell} $i$ consists of the sites of the strip with $2^i\le s(x)<2^{i+1}$. We consider only nonempty shells. A shell is \emph{special} if it has sites in at least two slabs of stage $b_*$, and then its bin is $[2^i,2^{i+1}]$. Each nonspecial shell is contained in a slab of stage $b_*$. If $i$ is the first and $j$ the last shell contained in some slab, then all shells contained in it have the common bin $[2^i,2^{j+1}]$. A shell between $i$ and $j$ is also contained in this slab. These bins have disjoint interiors. Call a bin \emph{special} if it comes from a special shell. Assign each site to the bin of its half-open shell, and let $P_I$ consist of the sites assigned to $I$. We use the closed intervals for crossings and gates. A site at a common endpoint is assigned only to the bin on the right. There is a cut of stage $b_*$ between two sites of each special shell, and different shells need different cuts. Hence the number $R$ of bins satisfies
+\begin{equation}\label{eq:nologbins}
+  R\le2G_{b_*}\le\sqrt r/b_* .
+\end{equation}
+
+\subsection{Colors}\label{subsec:nologcolors}
+
+We say that two lines \emph{cross in a bin} $I$ if they are different and have a common point in $I$. Since the line of a pair may cross too many sampled lines, we color the pairs in $E$, separately for each bin, and compare only pairs of the same color. For $e\in E$ let $e_0,e_1$ be the heights of the line of $e$ at $0$ and $1$.
+
+By~\eqref{eq:nologcross}, the lines of $e,f$ cross in $I$ precisely when, after interchanging $e,f$ if necessary, $e_0<f_0$, $e_1>f_1$ and $(f_0-e_0)/(e_1-f_1)\in I$. For such a pair of points a grid point in their closed rectangle allows one bit to distinguish them unless one is excluded (Figure~\ref{fig:nolog}(a)). Otherwise they share an open row or column of small weight, where we repeat the argument.
+
+\begin{lemma}\label{lem:nologcolor}
+Let $\mu$ be a probability measure on $E$ that is positive on every element, and let $b\ge1$ be an integer. For each bin $I$ one can exclude some elements of $E$ and give each of the others one of at most $H$ colors such that the following holds.
+\begin{enumerate}
+\item[(a)] Every $e\in E$ is excluded in at most $Ab^2$ bins, and in no bin if $b=1$.
+\item[(b)] For $e\in E$ and a bin $I$ let $\Xi_I(e)$ be the set of all $f\in E$ such that $e$ and $f$ are not excluded in $I$, have the same color in $I$, and have lines that cross in $I$. Then $\sum_I\mu(\Xi_I(e))\le2^{17}\,b^{-16}$ for every $e\in E$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{Nodes.} For each word $\omega$ of length at most $16$ in the letters $0,1$ we define disjoint subsets of $E$, the \emph{nodes} of $\omega$. The empty word has the single node $E$. Let $V$ be a node of a word $\omega$ of length less than $16$. For $i\in\{0,1\}$ choose at most $b-1$ numbers, the \emph{$i$-levels} of $V$, such that for each of the open intervals into which they divide the real line the elements $e\in V$ with $e_i$ in this interval have total weight at most $\mu(V)/b$. For example, take the least numbers $z$ with $\mu\{e\in V:e_i\le z\}\ge j\mu(V)/b$ for $j=1,\dots,b-1$. The nonempty sets of all $e\in V$ with $e_i$ in one of these open intervals are nodes of the word $\omega i$. By induction the nodes of a word of length $j$ are disjoint and have weight at most $b^{-j}$. In particular, $e$ is in at most one node of each word.
+
+\emph{Exclusions.} The \emph{grid points} of $V$ are the points $(z_0,z_1)$ for which $z_i$ is an $i$-level of $V$. There are at most $(b-1)^2$ of them. For a bin $I=[t,t']$ put $I^+=[t/2,2t']$. We exclude $e$ in $I$ if some node $V\ni e$ of a word of length less than $16$ has a grid point $(z_0,z_1)$ with $z_1\ne e_1$ and $\abs{e_0-z_0}/\abs{e_1-z_1}\in I^+$. A positive number $2^y$ is in at most four of the intervals $I^+$. Indeed, if $I=[2^i,2^j]$ and $2^y\in I^+$, then $[i,j]$ meets $[y-1,y+1]$, and so does some interval $[a,a+1]\subseteq[i,j]$ with an integer $a$. Different bins give different $a$, and $y-2\le a\le y+1$. There are $2^{16}-1$ words of length less than $16$. So $e$ is excluded in at most $4\,(2^{16}-1)(b-1)^2\le Ab^2$ bins, and in none if $b=1$.
+
+\emph{Colors.} Fix a bin $I=[t,t']$ and a node $V$ of a word of length less than $16$. For $e,f\in V$ that are not excluded in $I$ we write $e\prec f$ if $e_0<f_0$, $e_1>f_1$, the lines of $e$ and $f$ cross in $I$, and the closed rectangle $[e_0,f_0]\times[f_1,e_1]$ contains a grid point of $V$. We claim that there are no $e\prec f\prec e'$. Suppose there are. Then $\alpha=f_0-e_0$, $\alpha'=e'_0-f_0$, $\beta=e_1-f_1$ and $\beta'=f_1-e'_1$ are positive, and~\eqref{eq:nologcross} gives $t\beta\le\alpha\le t'\beta$ and $t\beta'\le\alpha'\le t'\beta'$. If $\beta\ge\beta'$, take a grid point $(z_0,z_1)$ in the rectangle of $f$ and $e'$. Then $\alpha\le z_0-e_0\le\alpha+\alpha'$ and $\beta\le e_1-z_1\le\beta+\beta'$, so
+\[
+  \frac t2\le\frac{t\beta}{\beta+\beta'}\le\frac{z_0-e_0}{e_1-z_1}\le\frac{t'(\beta+\beta')}{\beta}\le2t' ,
+\]
+and $e$ is excluded in $I$, a contradiction. If $\beta<\beta'$, take a grid point in the rectangle of $e$ and $f$. In the same way $\alpha'\le e'_0-z_0\le\alpha+\alpha'$ and $\beta'\le z_1-e'_1\le\beta+\beta'$, and $e'$ is excluded in $I$. This proves the claim.
+
+So if $e\prec f$, then no element precedes $e$. Let the \emph{bit} of $f$ at $V$ be $1$ if some $e$ satisfies $e\prec f$, and $0$ otherwise. Then $e\prec f$ implies that $e$ and $f$ have different bits. The color of $e$ in $I$ is the family of its bits at the nodes that contain it, with one entry for each word of length less than $16$ and the entry $0$ if no node of the word contains $e$. There are at most $2^{2^{16}-1}\le H$ colors.
+
+\emph{Proof of (b).} Let $f\in\Xi_I(e)$. We show that $e$ and $f$ are in a common node of a word of length $16$. They are in the node $E$ of the empty word. Suppose that they are in a common node $V$ of a word $\omega$ of length less than $16$. By~\eqref{eq:nologcross} we may assume, after exchanging $e$ and $f$ if necessary, that $e_0<f_0$ and $e_1>f_1$. Since the bits at $V$ are equal, $e\prec f$ does not hold, and the rectangle $[e_0,f_0]\times[f_1,e_1]$ contains no grid point. So for $i=0$ or for $i=1$ there is no $i$-level in the closed interval between $e_i$ and $f_i$, and $e,f$ are in a common node of $\omega i$. We repeat this until the word has length $16$.
+
+For each of the $2^{16}$ words of length $16$ at most one node contains $e$, and its weight is at most $b^{-16}$. So all sets $\Xi_I(e)$ are contained in a set of weight at most $2^{16}b^{-16}$ that does not depend on $I$. For $f\in\bigcup_I\Xi_I(e)$ the lines of $e$ and $f$ are distinct, and their unique crossing lies in at most two bins. Hence $\sum_I\mu(\Xi_I(e))\le 2\cdot 2^{16}b^{-16}$.
+\end{proof}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\textwidth]{fig_nolog.pdf}
+\caption{(a)~The dark cone and its enlargement correspond to $I$ and $I^+$ in Lemma~\ref{lem:nologcolor}. The two successive ratios for $e,f,e'$ lie in $I$. Since $e_1-f_1\ge f_1-e'_1$, the grid point $z$ in the second rectangle lies in the enlarged cone from $e$, excluding $e$. (b)~In the second case of Lemma~\ref{lem:nologhard}, the dashed basic mark is parallel to $f$ and passes below $q$. The red segment $u''c$ lies in $C_u$ and hence contains no gate. (c)~The points $(U(\ell),V(\ell))$ in the proof of Lemma~\ref{lem:nologlocal}, seen from $(U(g),V(g))$. The coordinate minima of the chosen set give the red point. Its line $k$ is above $g$ and at or below every mark of the set at both ends of the bin.}
+\label{fig:nolog}
+\end{figure}
+
+\subsection{Rounds}\label{subsec:nologrounds}
+
+The definitions in this subsection are local versions of those in Subsection~\ref{subsec:rounds}. Let $I$ be a bin, let $F$ be a finite set of nonvertical lines, and let $\mathcal W\subseteq P_I$. For a point $u$ of the strip let $F(u)$ be the set of lines in $F$ that pass through $u$ or below it. Two sites $u,v\in P_I$ are in the same \emph{cell} if $F(u)=F(v)$. Each site of $\mathcal W$ begins a new \emph{part} of its cell. So the part of $u$ is determined by $F(u)$ and by the set of sites $w\in\mathcal W$ in the cell of $u$ with $x(w)\le x(u)$. There are three kinds of \emph{gates}: the crossing points of any two lines of $F$, the points of these lines at the abscissas $a/(1+a)$ for the two endpoints $a$ of $I$, and for each $w\in\mathcal W$ with $F(w)\ne\varnothing$ the highest point of a line of $F(w)$ on the vertical line through $w$. The \emph{basic mark} at $u\in P_I$ is the line through $u$ that is parallel to a line of $F(u)$ with the greatest height at $x(u)$, chosen by a fixed rule, and the horizontal line through $u$ if $F(u)=\varnothing$.
+
+Let $e=(p,q)\in E$, and let $g$ be the line $pq$. A nonvertical line is \emph{admissible} for $e$ if neither $p$ nor $q$ is strictly above it. An admissible line is not below $g$ at $x(p)$ and $x(q)$, hence not below $g$ in the strip and at its two ends. We call $u\in P_I$ \emph{hard} for $e$ if $u$ is on or above $g$, the basic mark at $u$ is not admissible, and $C_u=\conv\{p,q,u\}$ contains no gate. We say that $g$ \emph{meets the wall} at $w\in\mathcal W$ if at $x(w)$ it is strictly above all lines of $F(w)$ and strictly below all other lines of $F$.
+
+\begin{lemma}\label{lem:nologhard}
+Let $X$ be the number of lines in $F$ that cross $g$ in $I$, and let $V$ be the number of sites in $\mathcal W$ at which $g$ meets the wall. Then the sites that are hard for $e$ lie in at most $1+2X+V$ parts.
+\end{lemma}
+
+\begin{proof}
+For $u\in P_I$ let $u'$ be the point of $g$ with the abscissa of $u$. If $u$ is hard, then $C_u$ contains the segments $pq$ and $uu'$.
+
+\emph{Hard sites with $F(u)=F(u')$.} We list them from left to right as $u_1,\dots,u_j$ and count the indices $i$ for which $u_i$ and $u_{i+1}$ are in different parts. If $F(u_i')\ne F(u_{i+1}')$, then some line of $F$ is at or below $g$ at exactly one of the abscissas $x(u_i)$ and $x(u_{i+1})$. This line crosses $g$ in $I$ between these abscissas, inclusive, and no other index gives this line, since a line changes its position relative to $g$ only once. So there are at most $X$ such indices. Now let $F(u_i')=F(u_{i+1}')$. Then $F(z)$ is the same set for all points $z$ of $g$ between $u_i'$ and $u_{i+1}'$, and $u_i,u_{i+1}$ are in the same cell. Since their parts are different, some $w\in\mathcal W$ in this cell satisfies $x(u_i)<x(w)\le x(u_{i+1})$, and $F(w)=F(w')$. If a line of $F$ passed through $w'$, then it would belong to $F(w)$ and have the greatest height there, because no line of $F(w')$ is above $w'$. So $w'\in pq$ would be a gate in $C_{u_i}$, which is impossible. Hence $g$ meets the wall at $w$. Different indices give different $w$, so there are at most $V$ such indices. Together these hard sites lie in at most $1+X+V$ parts.
+
+\emph{Hard sites with $F(u)\ne F(u')$.} Let $u$ be one of them (Figure~\ref{fig:nolog}(b)). Since $u'$ is not above $u$, some line of $F(u)$ is strictly above $u'$. So the line $f\in F(u)$ to which the basic mark is parallel is strictly above $g$ at $x(u)$. The basic mark is not below $f$, and it is strictly below $p$ or $q$. Hence $f$ is strictly below $p$ or $q$, and it crosses $g$ in a point $c$ of the segment $pq$. Let $u''$ be the point of $f$ with the abscissa of $u$. It is on the segment $uu'$. So the segment $u''c$ is contained in $C_u$, and it contains no gate. If $c$ were not in $I$, then the segment $u''c$ would contain the point of $f$ at an end of $I$, which is a gate. So $f$ is one of the $X$ lines that cross $g$ in $I$.
+
+Along $u''c$ no other line of $F$ meets $f$. So every line of $F\setminus\{f\}$ is strictly below $f$ along the whole segment or strictly above it. By the choice of $f$ and since $u''$ is not a crossing point, the lines of $F(u)\setminus\{f\}$ are strictly below $f$ at $x(u)$, and the lines of $F\setminus F(u)$ are above $u$ and hence above $f$. Therefore $F(u)=F(c)$. Suppose that some $w\in\mathcal W$ in this cell has an abscissa between those of $u$ and $c$, inclusive. Then $f$ is the highest line of $F(w)=F(c)$ at $x(w)$, and its point there is a gate on $u''c$, a contradiction. So the part of $u$ is determined by $F(c)$ and by the set of all $w\in\mathcal W$ in this cell with $x(w)\le x(c)$. It depends only on $f$ and $g$. So these hard sites lie in at most $X$ parts.
+\end{proof}
+
+A \emph{round of stage $b$} consists of the exclusions and colors from Lemma~\ref{lem:nologcolor} for some positive probability measure $\mu$ on $E$, together with a finite set $F_{I,\chi}$ of nonvertical lines and a set $\mathcal W_{I,\chi}\subseteq P_I$ for each bin $I$ and each color $\chi$. If $e$ is not excluded in $I$ and has the color $\chi$ there, then we use $F_{I,\chi}$ and $\mathcal W_{I,\chi}$ in Lemma~\ref{lem:nologhard} and in the definition of the hard sites for $e$ in $P_I$. Let $T(e)$ be the total number of parts with hard sites for $e$ in the bins in which $e$ is not excluded. The pair $e$ is \emph{bad} in the round if $T(e)>T_b$.
+
+\begin{lemma}\label{lem:nologround}
+Let the pairs in $E$ have positive weights with sum $\Omega$, and let $b$ be a stage. There is a round of stage $b$ with the following properties.
+\begin{enumerate}
+\item[(a)] Every part has at most $M_b$ sites, and the round has at most $12R\,rb^{30}+2H\,rb^{14}$ gates.
+\item[(b)] The total weight of the bad pairs is at most $0.4\,\Omega$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Let $\mu$ be the probability measure proportional to the weights, and take exclusions and colors from Lemma~\ref{lem:nologcolor}. Put $s=s_b$, and draw $\pi_0,\dots,\pi_s$ independently from $E$ with the distribution $\mu$. Let $F_{I,\chi}$ be the set of the lines of those among $\pi_1,\dots,\pi_s$ that are not excluded in $I$ and have the color $\chi$ there. Independently choose a residue $\rho$ modulo $M_b$ uniformly. Number the sites of each cell of $P_I$ for $F_{I,\chi}$ from left to right by $0,1,2,\dots$, and let $\mathcal W_{I,\chi}$ consist of the sites with number congruent to $\rho$. Then every part has at most $M_b$ sites. We bound the expected value of $T(\pi_0)$ with Lemma~\ref{lem:nologhard}.
+
+By Lemma~\ref{lem:nologcolor}(b), for each $j\ge1$ the expected number of bins in which $\pi_0,\pi_j$ are not excluded, have the same color and have lines that cross is at most $2^{17}b^{-16}$. So the sum of the numbers $X$ over all bins in which $\pi_0$ is not excluded has expected value at most $2^{17}b^{-16}s\le2^{18}\sqrt r/b$.
+
+Fix a site $w\in P_I$ and a color $\chi$. Retain the draws of color $\chi$ in $I$ that are not excluded there. Before choosing walls, test the strict wall inequalities at $w$ against the other retained draws. A retained draw can pass only if its height at $x(w)$ is the unique maximum at or below $w$ or the unique minimum above $w$, as in Lemma~\ref{lem:round}. At most two indices qualify, even with repetitions. By symmetry among all $s+1$ indices, the probability that index $0$ is retained and qualifies is at most $2/(s+1)$. Given the draws, the probability that $w\in\mathcal W_{I,\chi}$ is $1/M_b$. We sum over at most $n$ sites and $H$ colors. So the sum of the numbers $V$ over all bins in which $\pi_0$ is not excluded has expected value at most $2Hn/((s+1)M_b)\le2H\,rb^{14}/(\sqrt r\,b^{15})=2H\sqrt r/b$.
+With~\eqref{eq:nologbins} the expected value of $T(\pi_0)$ is at most $(1+2^{19}+2H)\sqrt r/b\le3H\sqrt r/b$. The expected value of $\omega=\sum_{I,\chi}\abs{\mathcal W_{I,\chi}}$ is at most $Hn/M_b\le H\,rb^{14}$. So we can fix $\pi_1,\dots,\pi_s$ and $\rho$ such that the expected value of $T(\pi_0)/(3H\sqrt r/b)+\omega/(H\,rb^{14})$ over $\pi_0$ alone is at most $2$. Then $\omega\le2H\,rb^{14}$, and the expected value of $T(\pi_0)$ is at most $6H\sqrt r/b=0.4\,T_b$. By Markov's inequality $\pi_0$ is bad with probability at most $0.4$. In each bin the sets $F_{I,\chi}$ have at most $s$ lines altogether, so there are at most $s^2+2s\le3s^2\le12\,rb^{30}$ gates of the first two kinds.
+\end{proof}
+
+For every stage $b$ we use the lemma $2J$ times. In the first round all weights are $1$, and after each round we double the weights of its bad pairs. The argument that proves~\eqref{eq:badpairs} shows that at most $\mathrm e^{-J/50}\abs E$ pairs are bad in $J$ or more rounds of stage $b$. We do this for every strip and orientation. Let $Q_2$ be the set of all gates of all rounds.
+
+\subsection{The sample and the marks}\label{subsec:nologsample}
+
+For most pairs $(p,q)$ we want sampled sites close to $pq$ in the parts with hard sites. A \emph{trial} consists of a set $B\subseteq P$ that is divided into classes, a real number for each element of $B$, its \emph{rank}, and a number $\beta>0$. A set $Y\subseteq P$ \emph{covers} $u\in B$ if the class of $u$ contains some $v\in Y$ whose rank is at most that of $u$. The trial \emph{fails} if at least $\beta$ elements of $B$ are not covered.
+
+\begin{lemma}\label{lem:nologsample}
+For each of finitely many trials $j$ let $c_j\ge1$ bound the number of classes, and let $\beta_j$ be its number $\beta$. For every integer $Z\ge0$ there is a set $Y\subseteq P$ of at most $Z$ sites such that at most $\sum_j4^{c_j}\,\mathrm e^{-\beta_jZ/(2n)}$ trials fail.
+\end{lemma}
+
+\begin{proof}
+Draw $Z$ sites independently and uniformly from $P$, and let $Y$ be the set of these sites. By linearity of expectation it suffices to bound the failure probability of each trial $j$. Put $c=\lfloor c_j\rfloor$ and $\beta=\beta_j$. If $\beta>\abs B$, failure is impossible. Otherwise pad with empty classes to obtain $c$ classes, and order each by nondecreasing rank, breaking ties in advance. Let $S_i$ be the uncovered prefix of class $i$. It is the whole class if no member is sampled, and otherwise consists of the members of rank strictly below the least sampled rank in the class. If $\sum\abs{S_i}\ge\beta$, then the integers $\lfloor2c\abs{S_i}/\beta\rfloor$ have a sum larger than $2c-c$. Decrease them to nonnegative integers $a_i$ with sum $c$. Then $\lceil a_i\beta/(2c)\rceil\le\abs{S_i}$. So $Y$ misses the union of the initial segments of the classes with these lengths, and this union has at least $\beta/2$ elements. For each fixed $(a_i)$ for which these initial segments exist, the probability that $Y$ misses their union is at most $(1-\beta/(2n))^Z\le\mathrm e^{-\beta Z/(2n)}$. There are at most $\binom{2c-1}c\le4^{c_j}$ such sequences.
+\end{proof}
+
+For every stage $b$, every round of stage $b$ and every pair $e\in E$ that is not bad in this round we take the following trial. The set $B$ consists of the hard sites for $e$ in the bins in which $e$ is not excluded. The classes are the intersections of $B$ with the parts, so there are at most $T_b$ classes. The rank of a site is its vertical distance from the line of $e$, and $\beta=\kappa/(1000b)$. All these trials, for both orientations and all strips, use the same ground set $P$. Since $\beta Z/(2n)=Z/(2000\,br)\ge22H\sqrt r/b$ and $T_b\ln4\le20.85\,H\sqrt r/b$, each trial contributes at most $\mathrm e^{-\sqrt r/b}$ to the bound in Lemma~\ref{lem:nologsample}. Let $Y$ be the set from this lemma.
+
+A pair in $E$ is \emph{good} if, for both orientations, it is bad in fewer than $J$ rounds of every stage and none of its trials fails. A pair of sites belongs to $E$ for at most one strip. By~\eqref{eq:nologcase} we have $\sqrt r/b\ge20L$, and $J/50\ge20L$ and $2J\le2002L$. There are at most $L$ stages. So over all strips the number of pairs that are not good is at most
+\begin{equation}\label{eq:nologgood}
+  2L\,\bigl(\mathrm e^{-20L}+2002L\,\mathrm e^{-20L}\bigr)n^2\le5000\,L^2\,\mathrm e^{-20L}r^2\kappa^2\le5000\,L^2\,\mathrm e^{-18L}\kappa^2\le10^{-4}\kappa^2 ,
+\end{equation}
+because $r\le\mathrm e^L$, the function $L^2\mathrm e^{-18L}$ is decreasing for $L\ge10$, and $5\cdot10^9\cdot2^{-180}\le1$.
+
+\paragraph{Marks.} Consider a round, a bin $I$, a color $\chi$ and a site $u\in P_I$. The \emph{marks} at $u$ are the basic mark for $F_{I,\chi}$ and the lines $uv$ for all $v\in Y\setminus\{u\}$ in the same part as $u$. Each occurrence is a separate mark, labeled by its site, round, color and choice of basic mark or partner $v$, even when lines coincide. For a fixed strip and orientation let $N_b$ be the number of all marks from the $2J$ rounds of stage $b$. For each round and color a site $v\in Y$ gives at most $M_b$ marks. We have $ZM_b\le88002H\sqrt r\,n/b^{14}$ by~\eqref{eq:nologround} and $n\le\sqrt r\,n/b^{14}$ by~\eqref{eq:nologcase}, so
+\begin{equation}\label{eq:nologmarks}
+  N_b\le2JH\,(n+ZM_b)\le2\cdot10^5\,H^2J\,\frac{\sqrt r\,n}{b^{14}}=2\cdot10^5\,H^2\,\frac{J\kappa\,r^{3/2}}{b^{14}} .
+\end{equation}
+
+\begin{lemma}\label{lem:nologsupply}
+Let $e=(p,q)\in E$ be good, and let $C$ be a convex set that contains $p,q$ and misses $Q_2\cup Y$. Consider a round of stage $b$ in which $e$ is not bad. Among the sites $u\in C$ of the strip that are on or above the line $pq$ and whose bin is one in which $e$ is not excluded, fewer than $\kappa/(1000b)$ have no admissible mark from this round.
+\end{lemma}
+
+\begin{proof}
+Let $u$ be such a site without an admissible mark, and use the color of $e$ in the bin of $u$. The basic mark at $u$ is not admissible, and $\conv\{p,q,u\}\subseteq C$ contains no gate. So $u$ is hard for $e$, and it belongs to the set $B$ of the trial. If $u$ is covered, then the part of $u$ contains some hard site $v\in Y$ whose distance from $pq$ is at most that of $u$. Since $v\notin C$, we have $v\ne u$ and $v\notin\conv\{p,q,u\}$. We claim that the mark $uv$ is admissible. Subtract the height of $pq$ from every ordinate. If $v$ is left of $u$, reflect in the $y$-axis and interchange the names of $p,q$. Then $x(p)<x(u)<x(v)<x(q)$ and $y(p)=y(q)=0\le y(v)\le y(u)$. The slope of $uv$ is at most $0$, so $p$ is not strictly above the line $uv$. If $q$ were strictly above it, then $v$ would be below the segment $uq$ and on or above $pq$, hence in $\conv\{p,q,u\}$. So $uv$ is admissible, which contradicts the choice of $u$. Hence $u$ is not covered. The trial does not fail, so there are fewer than $\kappa/(1000b)$ such sites.
+\end{proof}
+
+\subsection{From marks to points}\label{subsec:nologpoints}
+
+We seek a line $k$ between $pq$ and several admissible marks throughout an interval containing their sites in $C$. If two such sites lie in different slabs, then $k$ meets a separating cut in $C$. We must choose the lines without knowing $C$.
+
+Fix a strip, and let $\mathcal K$ be a finite set of cuts, which divide the strip into slabs. Let $X$ be a finite set of marks at sites of the strip. We call $(C,p,q,\Phi)$ a \emph{configuration} for $X$ if $C$ is a convex set, $p,q\in C$ are points to the left and to the right of the strip, respectively, and $\Phi\subseteq X$ consists of marks at sites of $C$ whose lines pass on or above both $p$ and $q$. We always write $g$ for the line $pq$.
+
+Let $0\le x_0<x_1\le1$, and let $k$ be a nonvertical line. Suppose that $g(x_i)\le k(x_i)\le\ell(x_i)$ for $i=0,1$ and all $\ell$ in some subset $\Phi'\subseteq\Phi$ whose sites have abscissas in $[x_0,x_1]$. Then
+\begin{equation}\label{eq:nologprobe}
+  \text{if the sites of }\Phi'\text{ are not all in one slab, then }k\text{ crosses some cut of }\mathcal K\text{ in }C .
+\end{equation}
+Indeed, if $\ell\in\Phi'$ is a mark at $u$, then at $x(u)$ the line $k$ is between $g$ and $u$, so its point there is in $C$. If two such sites are on different sides of a cut, then the segment of $k$ between the corresponding points is in $C$ and meets the cut.
+
+\begin{lemma}\label{lem:nolognested}
+Let $X$ be a set of $N$ elements, let $\mathcal S$ be a family of subsets of $X$ such that any two members are disjoint or nested, and let $\tau>0$. One can choose at most $2N/\tau$ members of $\mathcal S$ with the following property. If $\Phi\subseteq X$, $S\in\mathcal S$ and $\abs{S\cap\Phi}\ge2\tau$, then some chosen set $S'\subseteq S$ satisfies $\abs{S'\cap\Phi}>\tau$.
+\end{lemma}
+
+\begin{proof}
+Go through the members of $\mathcal S$ with at least $\tau$ elements in the order of nondecreasing size. Choose $S$ unless there is a chosen $S'\subset S$ with $\abs{S\setminus S'}<\tau$. If $\abs{S\cap\Phi}\ge2\tau$, then $S$ is chosen, or such a set $S'$ satisfies $\abs{S'\cap\Phi}>2\tau-\tau$.
+
+The chosen sets form a forest under inclusion. If a chosen set $S$ contains no other chosen set, it has at least $\tau$ elements. If it has exactly one maximal chosen proper subset $S'$, then $\abs{S\setminus S'}\ge\tau$. In both cases at least $\tau$ elements of $S$ are in no chosen proper subset of $S$. For different $S$ these elements are different, so there are at most $N/\tau$ chosen sets of these two kinds. The other chosen sets have at least two maximal chosen proper subsets. Counting edges from parents to children shows that the number of these branching nodes is at most the number of leaves. Thus at most $2N/\tau$ sets are chosen.
+\end{proof}
+
+\begin{lemma}\label{lem:nologlocal}
+Let $X$ be a set of $N$ marks at sites in a bin $[t,2t]$, and let $h>0$. Some set of at most $(2+800\abs{\mathcal K})N/h$ points meets $C$ for every configuration $(C,p,q,\Phi)$ for $X$ such that $\abs\Phi\ge h$ and each slab contains the sites of at most $h/400$ marks in $\Phi$.
+\end{lemma}
+
+\begin{proof}
+Let $\xi_1$ and $\xi_2$ be the abscissas with $s(\xi_1)=t$ and $s(\xi_2)=2t$. For a nonvertical line $\ell$ put
+\[
+  U(\ell)=(1+t)\,\ell(\xi_1)=\ell(0)+t\,\ell(1),\qquad V(\ell)=(1+2t)\,\ell(\xi_2)=\ell(0)+2t\,\ell(1) .
+\]
+\emph{The points.} First, give each crossing on $x=\xi_1$ weight equal to the number of marks in $X$ through it, and apply Lemma~\ref{lem:pick} with the threshold $h/2$. This gives at most $2N/h$ points. Second, consider the half-open dyadic squares $[i2^j,(i+1)2^j)\times[i'2^j,(i'+1)2^j)$ with $i,i',j\in\mathbb Z$. Any two of them are disjoint or nested, and so are the sets of all marks $\ell\in X$ with $(U(\ell),V(\ell))$ in a given square. Choose sets from this family by Lemma~\ref{lem:nolognested} with $\tau=h/400$. For each chosen set $S$ let $k_S$ be the line for which $U(k_S)$ and $V(k_S)$ are the minima of $U$ and of $V$ over $S$, and take its crossings with the cuts in $\mathcal K$. These are at most $\abs{\mathcal K}\cdot800N/h$ points.
+
+\emph{The heights.} Let $(C,p,q,\Phi)$ be a configuration as in the lemma. For $\ell\in\Phi$ the numbers $\delta_i=\ell(i)-g(i)$, $i=0,1$, are nonnegative. Put $U'=U(\ell)-U(g)=\delta_0+t\delta_1$ and $V'=V(\ell)-V(g)=\delta_0+2t\delta_1$. Then $0\le U'\le V'\le2U'$. Let $\delta$ be the maximum of $U'$ over $\ell\in\Phi$, attained by a mark $\ell$ at $u$, and put $s=s(x(u))\in[t,2t]$. The segment from the point $(0,g(0))$ of $pq$ to $u$ is in $C$. Its height above $g$, multiplied by $1+s(x)$, is a linear function of $s(x)$ that is $0$ for $s(x)=0$ and $\delta_0+s\delta_1\ge\delta$ for $s(x)=s$. So for $s(x)=t$ it is at least $(t/s)\,\delta\ge\delta/2$. Hence $C$ contains the crossing of the line $x=\xi_1$ with every nonvertical line $\ell$ such that $0\le U(\ell)-U(g)\le\delta/2$. If at least $h/2$ marks in $\Phi$ satisfy this inequality, then $C$ contains one of the points of the first kind.
+
+\emph{One square.} Otherwise more than $h/2$ marks in $\Phi$ satisfy $\frac12\delta<U'\le\delta$ and hence $\frac12\delta\le V'\le2\delta$. This is a rectangle with sides $\frac12\delta$ and $\frac32\delta$ for the points $(U(\ell),V(\ell))$ (Figure~\ref{fig:nolog}(c)). Let $\sigma$ be the power of two with $\frac18\delta<\sigma\le\frac14\delta$. The sides are less than $4\sigma$ and $12\sigma$, so at most $5\cdot13<100$ of the dyadic squares of side $\sigma$ meet the rectangle. One of them contains the points of more than $h/200=2\tau$ marks in $\Phi$. By Lemma~\ref{lem:nolognested} some chosen set $S$ has all its points in this square and contains more than $h/400$ marks in $\Phi$. Since $\sigma\le\frac14\delta$, both coordinates of every point of the square are larger than those of $(U(g),V(g))$. So the line $k_S$ is above $g$ at $\xi_1$ and $\xi_2$, and it is not above any mark in $S$ there. The sites of the marks in $S\cap\Phi$ are not all in one slab, and~\eqref{eq:nologprobe} gives a point of the second kind in $C$.
+\end{proof}
+
+The next lemma allows marks at all sites of the strip and loses the square of a logarithm.
+
+\begin{lemma}\label{lem:nologglobal}
+Let $X$ be a set of $N$ marks at sites of the strip, let $8\le h\le N$, and put $d=\lceil\log_2(8N/h)\rceil$. Some set of at most $16d^2\abs{\mathcal K}N/h$ points meets $C$ for every configuration $(C,p,q,\Phi)$ for $X$ such that $\abs\Phi\ge h$ and each slab contains the sites of at most $h/(4d)$ marks in $\Phi$.
+\end{lemma}
+
+\begin{proof}
+List the marks $\ell\in X$ in the order of nondecreasing $\ell(0)$, breaking ties arbitrarily. Divide the list into $2^d$ consecutive, possibly empty blocks of at most $N/2^d+1\le h/8+1\le h/4$ marks. The blocks are the leaves of a complete binary tree of depth $d$. We associate with each node the set of marks in the leaves of its subtree. Put $m=\lceil h/(8d)\rceil$. For each nonempty node $S$ list its marks in the order of nondecreasing $\ell(1)$. For every $m$-th mark $\ell'$ in this list take the line $k$ with $k(0)=\min_{\ell\in S}\ell(0)$ and $k(1)=\ell'(1)$, and its crossings with the cuts in $\mathcal K$. There are $d+1\le2d$ levels, and the nodes of a level are disjoint. So there are at most $2d\,N/m\le16d^2N/h$ lines.
+
+Let $(C,p,q,\Phi)$ be a configuration as in the lemma. The marks $\ell\in X$ with $\ell(0)\ge g(0)$ form a final segment of the first list, and $\Phi$ is contained in it. Its first leaf contributes at most $h/4$ marks. On the path from the root to this leaf, take the right subtree at each left turn. These at most $d$ subtrees cover all later leaves disjointly. So one of these nodes $S$ contains at least $3h/(4d)$ marks in $\Phi$. The marks $\ell\in S$ with $\ell(1)\ge g(1)$ form a final segment of the list for $S$, and $S\cap\Phi$ is contained in it. It has more than $h/(8d)>m-1$ marks, so one of its first $m$ marks was used for a line $k$. Let $\ell'$ be the first such mark. Fewer than $h/(8d)$ marks of the segment come before it. Then $k(0)\ge g(0)$ and $k(1)\ge g(1)$, and $k$ is not above the marks of the segment from $\ell'$ on at $0$ and $1$. These include at least $3h/(4d)-h/(8d)>h/(4d)$ marks in $\Phi$. Their sites are not all in one slab, and~\eqref{eq:nologprobe} with $x_0=0$ and $x_1=1$ gives a point in $C$.
+\end{proof}
+
+\subsection{The net}\label{subsec:nologsize}
+
+For every strip and orientation we take the following points, where $\mathcal K$ is the set of cuts of stage $b$ in the strip. For every stage $b<b_*$ and every special bin $I$ we apply Lemma~\ref{lem:nologlocal} with $h=h_b$ to all stage-$b$ marks at sites of $P_I$. For $b=b_*$ we take the points of Lemma~\ref{lem:nologglobal} with $h=h_*$, where $X$ is the set of all marks from the rounds of stage $b_*$, and no points if $N_{b_*}<h_*$. Let $Q_3$ be the set of all these points, and let $Q=Q_1\cup Q_2\cup Q_3\cup Y$. We choose first the slabs and $Q_1$, then the bins, the rounds, the sample $Y$, the marks, and finally $Q_3$. Nothing depends on a convex set that $Q$ might miss.
+
+We have $\abs Y\le Z=O(r^{3/2})$. Each strip has at most $2G_{b_*}=O(L^{10})$ bins by~\eqref{eq:nologbins}. By Lemma~\ref{lem:nologround}(a),
+\[
+ \abs{Q_2}\le 2W^2\sum_b 2J\bigl(24G_{b_*}\,rb^{30}+2H\,rb^{14}\bigr)
+ =O(rL^{41})=O(r^{3/2}),
+\]
+since $\sum_b b^j\le b_*^j/(1-2^{-j})$ for $j>0$ and $L^{41}=O(\sqrt r)$.
+The sets $P_I$ are disjoint, and each mark has one designated site. So by~\eqref{eq:nologmarks}, for each strip and orientation a stage $b<b_*$ contributes at most $(2+800\,G_b)N_b/h_b=O(b^{10}\cdot r^{3/2}b^{-14}\cdot b^3)=O(r^{3/2}/b)$ points to $Q_3$, and the sum over these $b$ is $O(r^{3/2})$. For the last stage let $N_{b_*}\ge h_*$. Then $h_*\ge8$ by~\eqref{eq:nologcase}. In Lemma~\ref{lem:nologglobal} we have $8N_{b_*}/h_*\le1.44\cdot10^7H^2r^{3/2}$ by~\eqref{eq:nologmarks}, and $\log_2r\le1.45L$. So
+\begin{equation}\label{eq:nologdepth}
+  d\le1+24+2^{17}+2.2\,L\le2\cdot10^4L ,
+\end{equation}
+and this stage contributes at most $16d^2\,G_{b_*}N_{b_*}/h_*=O(L^2\,b_*^{10}\cdot r^{3/2}b_*^{-14}\cdot b_*)=O(r^{3/2})$ points. Altogether $\abs{Q\setminus Q_1}\le C_1\,r^{3/2}$ with an absolute constant $C_1$. We put $K=\max\bigl(7\sqrt{r_0},\,2C_1\bigr)$. Since $\abs{Q_1}\le\frac12K\,r^{3/2}$, we get $\abs Q\le K\,r^{3/2}$. It remains to show that $Q$ meets every convex set with more than $\kappa$ sites.
+
+\subsection{A heavy set that misses the net}\label{subsec:nologheavy}
+
+Suppose, for a contradiction, that a convex set $C$ with more than $\kappa$ sites misses $Q$. Let $D_0$ be a set of $\lceil\kappa\rceil$ sites of $C$. We have $\kappa>\sqrt r\ge1000$. As in the proof of Lemma~\ref{lem:anchors}, there are at least $2.25\cdot10^{-4}\kappa^2$ pairs $e=(p,q)$ of sites of $D_0$ with $x(p)<x(q)$ and at least $0.968\kappa$ sites of $D_0$ strictly between their abscissas. For each of them the coarse slabs of $p$ and $q$ together contain at most $0.02\kappa$ sites of $C$ by~\eqref{eq:nologcrowded}. So these slabs are different and not adjacent, and $e\in E$ for the strip between them. By~\eqref{eq:nologgood} we can fix such a pair that is good. At least $0.948\kappa$ sites of $D_0$ are in the strip. We choose the orientation for which the set $D$ of those on or above the line $pq$ has at least $0.474\kappa$ elements.
+
+Since $e$ is good, we can choose for every stage $b$ exactly $J$ rounds of stage $b$ in which $e$ is not bad. We say that a site $u\in D$ is \emph{excluded} in a round if $e$ is excluded in the bin of $u$ in this round. Let $b(u)$ be the largest stage $b$ for which there are at least $J/2$ chosen rounds of stage $b$ in which $u$ is not excluded. It exists, because for $b=1$ there are no exclusions. The sum of $1/b$ over all stages is less than $2$. So we can fix a stage $b$ for which $D_b=\{u\in D:b(u)=b\}$ satisfies $\abs{D_b}\ge\abs D/(2b)\ge0.237\kappa/b$. In each chosen round of stage $b$ take one admissible mark at each site of $D_b$ that is not excluded and has such a mark. Let $\Phi$ be the set of all these marks. By Lemma~\ref{lem:nologsupply} we have $\abs\Phi\ge\frac12J\abs{D_b}-J\kappa/(1000b)\ge0.1175\,J\kappa/b\ge J\kappa/(9b)$, and $\Phi$ has at most $J$ marks at each site.
+
+\emph{The last stage.} Let $b=b_*$. Then $(C,p,q,\Phi)$ is a configuration with $\abs\Phi\ge h_*$. In particular, $N_{b_*}\ge h_*$. By~\eqref{eq:nologcrowded} a slab of stage $b_*$ contains the sites of at most $Jc_0\kappa/b_*^3$ marks in $\Phi$. This is at most $h_*/(4d)=J\kappa/(36\,b_*d)$, because $36\,c_0d\le L\le b_*^2$ by~\eqref{eq:nologdepth}. So $C$ contains a point of $Q_3$ by Lemma~\ref{lem:nologglobal}, a contradiction.
+
+\emph{The other stages.} Let $b<b_*$. Every $u\in D_b$ is excluded in more than $J/2$ of the chosen rounds of stage $2b$. We count each site as often as it has marks in $\Phi$. On average over these $J$ rounds more than $\frac12\abs\Phi$ marks have an excluded site. So there is a round of stage $2b$ in which this holds. In this round $e$ is excluded in at most $A(2b)^2$ bins. The bins are the same for all stages and rounds. So for one such bin $I$ the set $\Phi'$ of marks in $\Phi$ at sites of $P_I$ has at least $\frac1{4Ab^2}\cdot\frac{J\kappa}{18b}=h_b$ elements.
+
+This bin is special. Otherwise $P_I$ lies in one slab of stage $b_*$. Then~\eqref{eq:nologcrowded} gives $\abs{\Phi'}\le Jc_0\kappa/b_*^3<h_b$, since $72Ac_0<1$. So $(C,p,q,\Phi')$ is a configuration for the marks from the rounds of stage $b$ at sites of $P_I$ in the special bin $[2^i,2^{i+1}]$. Each slab of stage $b$ contains the sites of at most $Jc_0\kappa/b^3=J\kappa/(30000Ab^3)\le h_b/400$ marks in $\Phi'$. By Lemma~\ref{lem:nologlocal} the set $C$ contains a point of $Q_3$, a contradiction. This completes the induction and the proof of Proposition~\ref{prop:nolognet}.\qed
+
+\subsection{Proof of Theorem~\ref{thm:nolog}}\label{subsec:nologproof}
+
+\begin{proof}
+Take $K\ge1$ from Proposition~\ref{prop:nolognet}, and put $C=K^{2/3}$. Let $k\ge1$, and put $r=(k/K)^{2/3}$, so that $1/r=C\,k^{-2/3}$. Let $P$ be a finite set of sites. If $r<1$ or $P$ is empty, then no convex set contains more than $\abs P/r$ sites, and no probes are needed. Otherwise the proposition gives a weak $(1/r)$-net of at most $K\,r^{3/2}=k$ probes. Hence $\eps_k\le1/r$.
+\end{proof}
+
+\section{Formal verification}\label{sec:lean}
+
+The seven results in Table~\ref{tab:targets} concern admissibility. Since $\eps_k$ is the least admissible threshold and $0<\eps_k<1$, they give Theorems~\ref{thm:nolog}--\ref{thm:grow}. Both papers use the following repository (Lean 4.37.1, Mathlib v4.37.1)
+\begin{center}
+\url{https://github.com/WenkunHe/weak-nets-lean}.
+\end{center}
+In each listed folder under \lean{WeakNets/}, \lean{Statement.lean} defines \lean{P.Target} and \lean{Proof.lean} proves \lean{P.main}. The command \lean{lake env lean Axioms.lean} checks that \lean{P.main} has type \lean{P.Target}. For each row it reports only \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}.
+
+\begin{table}[!htb]
+\centering
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}lY@{}}
+\toprule
+Folder & Formal statement\\
+\midrule
+\lean{EveryKLower} & For every $k\ge1$, no $\eps$ with $0<\eps<1$ and $k\eps<\frac3{4\ln2}\log_2(1/\eps)$ is admissible for $k$ probes.\\
+\lean{TenUpLower} & For $10\le k\le21$ let $a_k$ be the four-decimal truncation of $G/W_k$ in the proof of Theorem~\ref{thm:large}, and for $k\ge22$ put $a_k=4/(k+5)$. No $\eps\le a_k$ is admissible for $k$ probes.\\
+\lean{GrowthLower} & For $k\ge3$, no $\eps>0$ with $k\eps<(\ln k)^2/(60\ln\ln k)$ is admissible for $k$ probes.\\
+\lean{QuarticLower} & For $k\ge3$, no $\eps>0$ with $k\eps<(\ln k/\ln\ln k)^4/(896\cdot128^4)$ is admissible for $k$ probes.\\
+\lean{QuarticLowerLog} & For some $c>0$ and every $k\ge3$, no $\eps>0$ with $k\eps<c(\ln k)^4/(\ln\ln k)^3$ is admissible for $k$ probes.\\
+\lean{ManyUpper} & For every $k\ge2$ the number $100(\ln k)^{5/3}k^{-2/3}$ is admissible for $k$ probes.\\
+\lean{NoLog} & For some $C>0$ and every $k\ge1$ the number $Ck^{-2/3}$ is admissible for $k$ probes.\\
+\bottomrule
+\end{tabularx}
+\caption{The formal statements behind Theorems~\ref{thm:nolog}--\ref{thm:grow}.}
+\label{tab:targets}
+\end{table}
+
+For example, \lean{EveryKLower} proves the second formulation of Theorem~\ref{thm:log}. Substituting $\eps=\eps_k$ gives the first.
+The Lean proofs also establish two intermediate results. In \lean{ManyUpper}, \lean{P.sharp} improves $100$ to $47.5$.
+In \lean{NoLog}, \lean{P.Fin.budget} gives Proposition~\ref{prop:nolognet} for real $y\ge1$ with $r=y^2$.
+For Theorem~\ref{thm:nolog}, the Lean proof changes the parameters and draws a separate sample at each stage. Table~\ref{tab:targets} omits the numerical comparisons, the explicit constant in~\eqref{eq:quartbetter} and Corollary~\ref{cor:netsize}. The author remains responsible for the written proofs and credits, which lie outside the formalization.
+
+\section{Acknowledgments and use of AI}\label{sec:workflow}
+
+The parallel proof search and the mutual review of plans by the two models are described in~\cite[Section~7]{HeA}. The automated Lean checks alone determined which results entered Table~\ref{tab:targets}.
+
+\begin{itemize}
+\item \emph{Wenkun He} asked how $\eps_k$ behaves as $k$ grows and supervised the two AI systems below.
+\item \emph{GPT-6.3 Astra} (OpenAI) found the integer certificate for Theorem~\ref{thm:large}, the grid with three directions for
+Theorem~\ref{thm:log}, the directions with four indices for Theorem~\ref{thm:quart}, the estimate with the exponent $2/3$ in Theorem~\ref{thm:manyupper}, and the proof of Theorem~\ref{thm:nolog}. Some of the formalization is also its work.
+\item \emph{Claude Opus 5.6} (Anthropic) found the first proof of $\eps_k\ge4/(k+5)$ for $k\ge25$. It drafted this paper and formalized Theorems~\ref{thm:log} and~\ref{thm:nolog} in Lean. It also contributed to the formalizations of Theorems~\ref{thm:grow}, \ref{thm:quart} and~\ref{thm:manyupper}.
+\end{itemize}
+
+Sections~\ref{sec:log} and~\ref{sec:grid} adapt the stretched grids of Boris Bukh, Ji\v{r}\'i Matou\v{s}ek and Gabriel Nivasch. For Sections~\ref{sec:grow} and~\ref{sec:quart} we drew on Chaya Keller's map from grid lines to parabolas, following work by Sujoy Bhore, Reilly Browne and Da Wei Zheng. Our upper bounds in Sections~\ref{sec:manyupper} and~\ref{sec:nolog} build on Natan Rubin's random partitions.
+
+{\small
+\begin{thebibliography}{99}
+\setlength{\itemsep}{2pt}
+
+\bibitem{ABFK}
+N.~Alon, I.~B\'ar\'any, Z.~F\"uredi, and D.~J.~Kleitman,
+\emph{Point selections and weak $\epsilon$-nets for convex hulls},
+Combin.\ Probab.\ Comput.\ \textbf{1} (1992), 189--200,
+\url{https://doi.org/10.1017/S0963548300000225}.
+
+\bibitem{AHK}
+S.~Arora, E.~Hazan, and S.~Kale,
+\emph{The multiplicative weights update method: a meta-algorithm and applications},
+Theory Comput.\ \textbf{8} (2012), 121--164,
+\url{https://doi.org/10.4086/toc.2012.v008a006}.
+
+\bibitem{AAG}
+P.~Ashok, U.~Azmi, and S.~Govindarajan,
+\emph{Small strong epsilon nets},
+Computational Geometry \textbf{47} (2014), 899--909,
+\url{https://doi.org/10.1016/j.comgeo.2014.05.002}; \arxiv{1208.2785}. Theorem and lemma
+numbers refer to the arXiv version.
+
+\bibitem{BBZ}
+S.~Bhore, R.~Browne, and D.~W.~Zheng,
+\emph{Strong lower bounds for weak epsilon-nets},
+\arxiv{2610.40982v3}, November 3, 2026.
+
+\bibitem{BMN}
+B.~Bukh, J.~Matou\v{s}ek, and G.~Nivasch,
+\emph{Lower bounds for weak epsilon-nets and stair-convexity},
+Israel J.\ Math.\ \textbf{182} (2011), 199--228,
+\url{https://doi.org/10.1007/s11856-011-0029-1}; \arxiv{0812.5039v2}. Numbering refers to the arXiv version.
+
+\bibitem{CW}
+B.~Chazelle and E.~Welzl,
+\emph{Quasi-optimal range searching in spaces of finite VC-dimension},
+Discrete Comput.\ Geom.\ \textbf{4} (1989), 467--489,
+\url{https://doi.org/10.1007/BF02187743}.
+
+\bibitem{CS}
+K.~L.~Clarkson and P.~W.~Shor,
+\emph{Applications of random sampling in computational geometry, II},
+Discrete Comput.\ Geom.\ \textbf{4} (1989), 387--421,
+\url{https://doi.org/10.1007/BF02187740}.
+
+\bibitem{GN}
+S.~Govindarajan and G.~Nivasch,
+\emph{A variant of the Hadwiger--Debrunner $(p,q)$-problem in the plane},
+Discrete Comput.\ Geom.\ \textbf{54} (2015), 637--646,
+\url{https://doi.org/10.1007/s00454-015-9723-9}. Footnote numbers refer to \arxiv{1409.1194v1}.
+
+\bibitem{HeA}
+W.~He,
+\emph{Small weak $\epsilon$-nets in the plane: the exact constant for three points is $1/2$, and tighter bounds for more},
+companion paper, December 2026.
+
+\bibitem{Keller}
+C.~Keller,
+\emph{An improved lower bound for weak $\epsilon$-nets in the plane},
+Hexagon preprint 2612.03333v1, December 17, 2026,
+\url{https://hexagonmath.org/2612.03333v1}.
+
+\bibitem{MR}
+N.~H.~Mustafa and S.~Ray,
+\emph{An optimal extension of the centerpoint theorem},
+Computational Geometry \textbf{42} (2009), 505--510,
+\url{https://doi.org/10.1016/j.comgeo.2007.10.004}.
+
+\bibitem{Rubin}
+N.~Rubin,
+\emph{An improved bound for weak epsilon-nets in the plane},
+J.\ ACM \textbf{69} (2022), no.~5, Article~32, 1--35,
+\url{https://doi.org/10.1145/3555985}; \arxiv{1808.02686v2}. Section, theorem and lemma
+numbers refer to the arXiv version.
+
+\end{thebibliography}
+}
+
+\end{document}
