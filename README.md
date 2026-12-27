@@ -20,14 +20,14 @@ $\varepsilon_k|P|$ points of $P$.
 | $\varepsilon_5 \ge 2/5$ | Theorem 3 | [FiveLower](WeakNets/FiveLower/Statement.lean) | [proof](WeakNets/FiveLower/Proof.lean) |
 | $\varepsilon_6 \ge 5/14$, $\varepsilon_7 \ge 149/450$ | Theorem 4 | [SixSevenLower](WeakNets/SixSevenLower/Statement.lean) | [proof](WeakNets/SixSevenLower/Proof.lean) |
 | $\varepsilon_8 \ge 11/36$, $\varepsilon_9 \ge 5/18$ | Theorem 4 | [EightNineLower](WeakNets/EightNineLower/Statement.lean) | [proof](WeakNets/EightNineLower/Proof.lean) |
-| no $\varepsilon \in (0,1)$ with $k\varepsilon < \frac{3}{4\ln 2}\log_2(1/\varepsilon)$ works for $k$ points | Theorem 5 | [EveryKLower](WeakNets/EveryKLower/Statement.lean) | [proof](WeakNets/EveryKLower/Proof.lean) |
+| for $k\ge1$, no $\varepsilon \in (0,1)$ with $k\varepsilon < \frac{3}{4\ln 2}\log_2(1/\varepsilon)$ works for $k$ points | Theorem 5 | [EveryKLower](WeakNets/EveryKLower/Statement.lean) | [proof](WeakNets/EveryKLower/Proof.lean) |
 | lower bounds for $10 \le k \le 21$, and $\varepsilon_k > 4/(k+5)$ for $k \ge 22$ | Theorems 6 and 7 | [TenUpLower](WeakNets/TenUpLower/Statement.lean) | [proof](WeakNets/TenUpLower/Proof.lean) |
 | $k\varepsilon_k \ge (\ln k)^2/(60\ln\ln k)$ for $k \ge 3$ | Theorem 8 | [GrowthLower](WeakNets/GrowthLower/Statement.lean) | [proof](WeakNets/GrowthLower/Proof.lean) |
 | $k\varepsilon_k \ge (\ln k/\ln\ln k)^4/(896\cdot 128^4)$ for $k \ge 3$ | Theorem 9(a) | [QuarticLower](WeakNets/QuarticLower/Statement.lean) | [proof](WeakNets/QuarticLower/Proof.lean) |
 | $k\varepsilon_k \ge c(\ln k)^4/(\ln\ln k)^3$ for some $c>0$ and all $k \ge 3$ | Theorem 9(b) | [QuarticLowerLog](WeakNets/QuarticLowerLog/Statement.lean) | [proof](WeakNets/QuarticLowerLog/Proof.lean) |
 | $\varepsilon_k \le 100(\ln k)^{5/3}k^{-2/3}$ for $k \ge 2$ | Theorem 10 | [ManyUpper](WeakNets/ManyUpper/Statement.lean) | [proof](WeakNets/ManyUpper/Proof.lean) |
 | $\varepsilon_k \le Ck^{-2/3}$ for some $C$ and all $k \ge 1$ | Theorem 11 | [NoLog](WeakNets/NoLog/Statement.lean) | [proof](WeakNets/NoLog/Proof.lean) |
-| three candidates suffice for a Condorcet-winning set | Corollary 16.1 | [Condorcet](WeakNets/Condorcet/Statement.lean) | [proof](WeakNets/Condorcet/Proof.lean) |
+| three candidates suffice for a Condorcet-winning set | Corollary 15.1 | [Condorcet](WeakNets/Condorcet/Statement.lean) | [proof](WeakNets/Condorcet/Proof.lean) |
 
 Each `Statement.lean` defines `P.Target`, and each `Proof.lean` proves `P.main : P.Target`, inside the
 namespace `WeakNets.<Result>`. Most statements use the predicate
@@ -43,7 +43,7 @@ with `Plane := EuclideanSpace ℝ (Fin 2)`.
 
 Some points to note:
 
-* The bounds in Section 15 and the corollary on the discrete Voronoi game are not formalized.
+* The recurrence calculations in Section 14 and the discrete Voronoi game in Corollary 15.2 are outside the formalized results.
 * In `Condorcet` the winning set can be empty only when there are no voters.
 
 ## Build and check
@@ -59,18 +59,18 @@ lake env lean Axioms.lean
 The toolchain is Lean 4.37.1 with Mathlib `v4.37.1`. `Axioms.lean` checks every `P.main` against its
 `P.Target` and prints the axioms. Every proof depends only on `propext`, `Classical.choice` and `Quot.sound`.
 
-The directory [`certificates`](certificates) contains the integer certificates of the paper and two Python
-programs that check them without Lean. They use only the standard library.
+Run the following checks from the package root. The two Python programs in [`certificates`](certificates)
+check the lower-bound certificates and the four-probe upper certificate. They use only the standard library.
 
 ```sh
-cd certificates && python3 check_certificates.py && python3 check613.py
+(cd certificates && python3 check_certificates.py && python3 check613.py)
 ```
 
 The C++ program `check512.cpp` with the files `table512.bin` and `trees512.txt` checks the finite statements in the
 proof of $\varepsilon_5\le5/12$. It takes about fifteen minutes of processor time.
 
 ```sh
-cd certificates && c++ -std=c++17 -O3 -pthread check512.cpp -o check512 && ./check512 table512.bin trees512.txt
+(cd certificates && c++ -std=c++17 -O3 -pthread check512.cpp -o check512 && ./check512 table512.bin trees512.txt)
 ```
 
 ## Credits and license
