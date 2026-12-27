@@ -4,7 +4,7 @@ Two papers by Wenkun He, with Lean 4 proofs of their main results.
 
 * **[A]** *Small weak ε-nets in the plane: the exact constant for three points is 1/2, and tighter bounds for more*
   ([PDF](papers/three-points.pdf), [LaTeX source](papers/three-points))
-* **[B]** *Weak ε-nets in the plane: an $O(\varepsilon^{-3/2})$ upper bound and an $\Omega(\varepsilon^{-1}\log^4\frac1\varepsilon/(\log\log\frac1\varepsilon)^3)$ lower bound*
+* **[B]** *Weak ε-nets in the plane: an O(ε<sup>−3/2</sup>) upper bound and an Ω(ε<sup>−1</sup> log<sup>4</sup>(1/ε) / (log log(1/ε))<sup>3</sup>) lower bound*
   ([PDF](papers/general-k.pdf), [LaTeX source](papers/general-k))
 
 Let $\varepsilon_k$ be the least real number with the following property. For every finite set $P$ in the
